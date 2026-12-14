@@ -1,33 +1,35 @@
 import { useRef } from "react";
 import styled from "styled-components";
-import { BillsMark } from "../components/BillsMark";
-import { chrome } from "../lib/chrome";
-import { end, gsap, pinned, words } from "../lib/gsap";
+import { WebAppFrame } from "../components/WebAppFrame";
+import type { ScreenKey } from "../config/screens";
+import { gsap, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
-import { category, colors } from "../styles/tokens";
+import { bp, colors } from "../styles/tokens";
 import { Center, Display, Dot, Pinned } from "./shared";
 
-export const plateColors = [category.income, category.bills, colors.canvas, colors.accent];
+const orbit: { screen: ScreenKey; theme: "light" | "dark"; x: number; y: number; z: number; rx: number; ry: number; rz: number }[] = [
+  { screen: "web-entradas-light", theme: "light", x: -0.33, y: -0.25, z: -40, rx: 10, ry: 20, rz: -6 },
+  { screen: "web-agenda-light", theme: "light", x: 0.33, y: -0.26, z: -80, rx: 8, ry: -20, rz: 5 },
+  { screen: "web-calculadora-light", theme: "light", x: -0.32, y: 0.27, z: -20, rx: -10, ry: 18, rz: 4 },
+  { screen: "web-receber-dark", theme: "dark", x: 0.33, y: 0.27, z: -60, rx: -8, ry: -18, rz: -5 },
+];
 
-const Plate = styled.div<{ $bg: string; $z: number }>`
-  display: grid;
-  place-items: center;
-  width: clamp(180px, 22vw, 300px);
-  aspect-ratio: 4 / 5;
-  border-radius: 24px;
-  background: ${({ $bg }) => $bg};
-  z-index: ${({ $z }) => $z};
+const Hub = styled.div`
+  width: min(64vw, 920px);
+  z-index: 2;
+
+  ${bp.mobile} {
+    width: 88vw;
+  }
 `;
 
-const Question = styled.p`
-  align-self: end;
-  margin-bottom: 15svh;
-  z-index: 6;
-  padding: 0 24px;
-  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
-  font-weight: 500;
-  text-align: center;
-  color: ${colors.inkLight};
+const Satellite = styled.div`
+  width: clamp(200px, 24vw, 380px);
+  z-index: 1;
+
+  ${bp.mobile} {
+    width: 42vw;
+  }
 `;
 
 const Message = styled.div`
@@ -35,9 +37,9 @@ const Message = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 16px;
+  max-width: 34rem;
   padding: 0 24px;
-  pointer-events: none;
 
   p {
     font-size: clamp(1rem, 1.5vw, 1.3rem);
@@ -46,38 +48,27 @@ const Message = styled.div`
   }
 `;
 
-const fan = [
-  { x: -0.3, y: -0.2, z: -60, rx: 10, ry: 24, rz: -14 },
-  { x: 0.3, y: -0.22, z: -120, rx: -8, ry: -26, rz: 11 },
-  { x: -0.27, y: 0.24, z: 40, rx: -12, ry: 18, rz: 8 },
-  { x: 0.29, y: 0.23, z: -20, rx: 12, ry: -20, rz: -9 },
-];
-
 export function Act5Fan() {
   const ref = useRef<HTMLElement>(null);
 
   useScene(ref, ({ root, q, one, isDesktop, m }) => {
-    const plates = q("plate");
-    const spreadX = isDesktop ? 1 : 0.62;
-    const spreadY = isDesktop ? 1 : 1.25;
+    const hub = one("hub");
+    const satellites = q("satellite");
     const subtitle = words(one("auto-sub"));
+    const spreadX = isDesktop ? 1 : 0.62;
+    const spreadY = isDesktop ? 1 : 1.2;
 
-    gsap.set(plates, { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    gsap.set([hub, ...satellites], { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    gsap.set(satellites, { opacity: 0, scale: 0.5 });
 
-    const tl = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: pinned(root, "140%", chrome("dark", "compact")),
-    });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "150%") });
 
-    tl.addLabel("card", 0)
-      .fromTo(plates, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: "editorial" }, "card")
-      .fromTo(one("question"), { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1.2, ease: "editorial" }, "card+=0.8");
-
-    tl.addLabel("fan", 3.8).to(one("question"), { y: 20, opacity: 0, duration: 0.8 }, "fan");
-    plates.forEach((plate, i) => {
-      const p = fan[i];
+    tl.fromTo(hub, { rotateX: 16 * m, scale: 0.9, y: 40 }, { rotateX: 0, scale: 1, y: 0, duration: 1.6, ease: "editorial" }, 0)
+      .to(hub, { scale: 0.5, z: -320 * m, rotateX: -10 * m, opacity: 0, duration: 1.6, ease: "power2.in" }, 1.8);
+    satellites.forEach((el, i) => {
+      const p = orbit[i];
       tl.to(
-        plate,
+        el,
         {
           x: () => p.x * window.innerWidth * spreadX,
           y: () => p.y * window.innerHeight * spreadY,
@@ -85,27 +76,32 @@ export function Act5Fan() {
           rotateX: p.rx * m,
           rotateY: p.ry * m,
           rotateZ: p.rz * m,
-          scale: isDesktop ? 0.9 : 0.62,
-          duration: 3.4,
+          scale: 1,
+          opacity: 1,
+          duration: 2,
           ease: "editorial",
         },
-        `fan+=${0.3 + i * 0.12}`,
+        2 + i * 0.12,
       );
     });
-    tl.fromTo(one("auto-title"), { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: "editorial" }, "fan+=1")
-      .from(subtitle, { yPercent: 115, opacity: 0, duration: 1, stagger: 0.05, ease: "editorial" }, "fan+=2.2");
-    end(tl);
+    tl.fromTo(one("auto-title"), { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.6, ease: "editorial" }, 2.6).from(
+      subtitle,
+      { yPercent: 115, opacity: 0, duration: 0.9, stagger: 0.05, ease: "editorial" },
+      3.3,
+    );
   });
 
   return (
-    <Pinned ref={ref} $bg={colors.canvasDark}>
+    <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
       <Center>
-        {plateColors.map((bg, i) => (
-          <Plate key={bg} $bg={bg} $z={i === 2 ? 4 : i} data-gsap="plate">
-            {i === 2 && <BillsMark size="clamp(84px, 9vw, 120px)" />}
-          </Plate>
+        {orbit.map((p) => (
+          <Satellite key={p.screen} data-gsap="satellite">
+            <WebAppFrame screen={p.screen} theme={p.theme} />
+          </Satellite>
         ))}
-        <Question data-gsap="question">O que mantém toda a casa em sintonia?</Question>
+        <Hub data-gsap="hub">
+          <WebAppFrame screen="web-home-dark" theme="dark" />
+        </Hub>
         <Message>
           <Display data-gsap="auto-title">
             Tudo automático<Dot>.</Dot>

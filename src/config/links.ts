@@ -1,4 +1,4 @@
-const fallbackAppUrl = "http://localhost:5173";
+const fallbackAppUrl = "https://bills-financas.vercel.app";
 
 const appUrl = (import.meta.env.VITE_BILLS_APP_URL || fallbackAppUrl).replace(/\/+$/, "");
 

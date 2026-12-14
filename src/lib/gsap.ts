@@ -25,7 +25,7 @@ export const pinned = (
   start: "top top",
   end: `+=${distance}`,
   pin: true,
-  scrub: 1,
+  scrub: 0.7,
   anticipatePin: 1,
   invalidateOnRefresh: true,
   fastScrollEnd: true,
@@ -36,13 +36,15 @@ export const words = (el: Element) => SplitText.create(el, { type: "words", mask
 
 export const counter = (
   tl: gsap.core.Timeline,
-  el: Element,
+  el: Element | undefined,
   from: number,
   to: number,
   at: gsap.Position,
   duration = 1,
   format: (value: number) => string = money,
+
 ) => {
+  if (!el) return;
   const proxy = { v: from };
   tl.to(
     proxy,
@@ -57,7 +59,5 @@ export const counter = (
     at,
   );
 };
-
-export const end = (tl: gsap.core.Timeline, length = 10) => tl.to({}, { duration: 0 }, length);
 
 export { gsap, Flip, ScrollTrigger, SplitText };

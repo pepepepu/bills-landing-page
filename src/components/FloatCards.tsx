@@ -1,65 +1,14 @@
 import styled from "styled-components";
-import { CreditCard, Lightning, PencilSimple, Repeat, Storefront, Trash, WhatsappLogo } from "@phosphor-icons/react";
+import { PencilSimple, Storefront, Trash, WhatsappLogo } from "@phosphor-icons/react";
 import { category, colors } from "../styles/tokens";
-import { Badge, Eyebrow, Fill, Group, MockCard, Num, Pill, Row, RowText, Track, type MockTheme } from "./MockKit";
+import { Badge, Eyebrow, Fill, MockCard, Num, Pill, Row, RowText, Track, type MockTheme } from "./MockKit";
 
 type CardProps = { theme?: MockTheme; width?: string; gsap: string };
-
-const DateChip = styled.span`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 2.3em;
-  height: 2.3em;
-  border-radius: 0.7em;
-  background: var(--m-fill);
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-
-  b {
-    font-size: 0.95em;
-  }
-
-  small {
-    font-size: 0.55em;
-    color: var(--m-ink2);
-    text-transform: uppercase;
-  }
-`;
 
 const CardTitle = styled.strong`
   font-size: 1.02em;
   font-weight: 600;
 `;
-
-export function AgendaCard({ theme = "dark", width = "250px", gsap }: CardProps) {
-  const items = [
-    { d: "15", w: "ter", name: "Conta de luz", icon: <Lightning weight="fill" />, c: category.bills, v: "R$ 182,30" },
-    { d: "18", w: "sex", name: "Cartão · 3/10", icon: <CreditCard weight="fill" />, c: category.debts, v: "R$ 412,90" },
-    { d: "20", w: "dom", name: "Streaming", icon: <Repeat weight="bold" />, c: category.subscriptions, v: "R$ 39,90" },
-  ];
-  return (
-    <MockCard theme={theme} width={width} data-gsap={gsap}>
-      <Eyebrow>Agenda por dia</Eyebrow>
-      <CardTitle>Próximos vencimentos</CardTitle>
-      <Group>
-        {items.map((item) => (
-          <Row key={item.d}>
-            <DateChip>
-              <b>{item.d}</b>
-              <small>{item.w}</small>
-            </DateChip>
-            <RowText>
-              <strong>{item.name}</strong>
-            </RowText>
-            <Num style={{ fontSize: "0.85em" }}>{item.v}</Num>
-          </Row>
-        ))}
-      </Group>
-    </MockCard>
-  );
-}
 
 const Forecast = styled.div`
   display: grid;

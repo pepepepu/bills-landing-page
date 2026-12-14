@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import styled from "styled-components";
 import { InstallmentsCard, ReceivableCard, SplitCard, SummaryCard, VoucherCard } from "../components/GridCards";
-import { setDock, setTone } from "../lib/chrome";
-import { counter, end, gsap, money, pinned, words } from "../lib/gsap";
+import { WebAppFrame } from "../components/WebAppFrame";
+import { counter, gsap, money, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
 import { Dot, Pinned } from "./shared";
@@ -58,6 +58,11 @@ const Sub = styled.p`
   font-size: clamp(1.02rem, 1.4vw, 1.28rem);
   line-height: 1.55;
   color: ${colors.inkSoft};
+`;
+
+const Shot = styled.div`
+  position: absolute;
+  inset: 4cqh 4cqw;
 `;
 
 const Summary = styled.div`
@@ -116,53 +121,42 @@ export function Act1Hero() {
 
     const lift = () => -(window.innerHeight * 0.5 + window.innerWidth * 0.03) * scale;
 
-    const tl = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: pinned(root, "120%", {
-        onUpdate: (self) => {
-          if (self.isActive) setTone(self.progress > 0.14 ? "dark" : "light");
-        },
-        onToggle: (self) => {
-          if (self.isActive) setDock("hero");
-        },
-      }),
-    });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "100%") });
 
     tl.addLabel("shrink", 0)
       .to(plane, { scale, rotateZ: -6 * m, rotateX: 8 * m, y: lift, duration: 4, ease: "glide" }, "shrink")
       .to(hero, { clipPath: `inset(0% round ${Math.round(28 / scale)}px)`, duration: 3, ease: "glide" }, "shrink")
       .to(one("hero-copy"), { yPercent: -18, rotateZ: -1 * m, clipPath: "inset(-20% -5% 120% -5%)", duration: 1.4 }, "shrink+=0.1")
-      .to(one("hero-summary"), { opacity: 1, duration: 1.2 }, "shrink+=1.5");
-    counter(tl, one("hero-rest"), 0, 978.59, "shrink+=1.5", 2.4);
+      .to(one("hero-summary"), { opacity: 1, duration: 1.2 }, "shrink+=1.3");
+    counter(tl, q("hero-rest")[0], 0, 978.59, "shrink+=1.3", 2.2);
 
-    tl.addLabel("gridReveal", 4.2)
+    tl.addLabel("gridReveal", 3.4)
       .to(cards, { opacity: 1, z: 0, scale: 1, duration: 1.8, ease: "editorial", stagger: { from: "center", amount: 0.25 } }, "gridReveal")
-      .fromTo(q("split-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.15, ease: "editorial" }, "gridReveal+=0.6")
-      .fromTo(q("voucher-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, "gridReveal+=0.7")
-      .fromTo(one("grid-parcel"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "editorial" }, "gridReveal+=0.7");
-    counter(tl, one("parcel-count"), 0, 3, "gridReveal+=0.7", 1.4, (v) => `${Math.round(v)}/10`);
-    counter(tl, one("summary-in"), 0, 6240, "gridReveal+=0.6", 1.4, money);
-    counter(tl, one("summary-out"), 0, 5261.41, "gridReveal+=0.6", 1.4, money);
+      .fromTo(q("split-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.15, ease: "editorial" }, "gridReveal+=0.5")
+      .fromTo(q("voucher-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, "gridReveal+=0.6")
+      .fromTo(q("grid-parcel"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "editorial" }, "gridReveal+=0.6");
+    counter(tl, one("parcel-count"), 0, 3, "gridReveal+=0.6", 1.4, (v) => `${Math.round(v)}/10`);
+    counter(tl, one("summary-in"), 0, 6240, "gridReveal+=0.5", 1.4, money);
+    counter(tl, one("summary-out"), 0, 5261.41, "gridReveal+=0.5", 1.4, money);
 
-    tl.addLabel("exit", 7.4).to(
+    tl.addLabel("exit", 5.4).to(
       plane,
       {
-        y: () => lift() - window.innerHeight * 0.85,
-        x: () => -window.innerWidth * 0.12,
-        rotateZ: -9 * m,
-        duration: 2.6,
+        y: () => lift() - window.innerHeight * 0.3,
+        x: () => -window.innerWidth * 0.05,
+        rotateZ: -8 * m,
+        duration: 1.6,
         ease: "power1.in",
       },
       "exit",
     );
-    end(tl);
   });
 
   return (
-    <Pinned ref={ref} $bg={colors.canvasDark} aria-label="Bills">
+    <Pinned ref={ref} $bg={colors.canvasDark} aria-label="Bills" data-surface="dark">
       <Plane data-gsap="plane">
         <SplitCard area="1 / 1" />
-        <Hero data-gsap="hero">
+        <Hero data-gsap="hero" data-surface="light">
           <HeroCopy data-gsap="hero-copy">
             <Title data-gsap="hero-title">
               As contas? Deixa com o Bills<Dot>.</Dot>
@@ -171,11 +165,20 @@ export function Act1Hero() {
               Entradas, contas, parcelas e o que cada morador paga — organizados mês a mês, sem planilhas quebradas.
             </Sub>
           </HeroCopy>
-          <Summary data-gsap="hero-summary" aria-hidden>
-            <span>Restante em dezembro</span>
-            <strong data-gsap="hero-rest">R$ 978,59</strong>
-            <small>Entradas R$ 6.240,00 · Saídas R$ 5.261,41</small>
-          </Summary>
+          <Shot data-gsap="hero-summary">
+            <WebAppFrame
+              screen="web-home-light"
+              fill
+              eager
+              fallback={
+                <Summary>
+                  <span>Restante em dezembro</span>
+                  <strong data-gsap="hero-rest">R$ 978,59</strong>
+                  <small>Entradas R$ 6.240,00 · Saídas R$ 5.261,41</small>
+                </Summary>
+              }
+            />
+          </Shot>
         </Hero>
         <InstallmentsCard area="1 / 3" />
         <SummaryCard area="2 / 1" />

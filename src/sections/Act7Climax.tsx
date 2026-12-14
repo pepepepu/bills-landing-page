@@ -1,80 +1,106 @@
 import { useRef } from "react";
 import styled from "styled-components";
-import { chrome } from "../lib/chrome";
-import { end, gsap, pinned, words } from "../lib/gsap";
+import { Actions, Button } from "../components/Button";
+import { IPhone16Mockup } from "../components/IPhone16Mockup";
+import { PhoneScreen } from "../components/PhoneScreen";
+import { HomeScreen } from "../components/screens";
+import { WebAppFrame } from "../components/WebAppFrame";
+import { links } from "../config/links";
+import { gsap, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
-import { category, colors } from "../styles/tokens";
-import { Center, Display, Pinned } from "./shared";
+import { bp, colors } from "../styles/tokens";
+import { Display, Pinned } from "./shared";
 
-const layers = [
-  { bg: category.seller, x: -0.27, y: -0.16, z: -220, rx: 16, ry: 26, rz: -12, s: 1.5, d: 3.6 },
-  { bg: colors.accent, x: 0.28, y: -0.22, z: -120, rx: -12, ry: -24, rz: 13, s: 1.15, d: 2.8 },
-  { bg: colors.canvas, x: 0.12, y: 0.3, z: -40, rx: 18, ry: -12, rz: -6, s: 1.05, d: 2.2 },
-];
+const Column = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 112px 24px 0;
+  text-align: center;
 
-const Layer = styled.span`
-  width: clamp(260px, 32vw, 460px);
-  height: calc(clamp(3.4rem, 6vw, 5.4rem) * 3);
-  border-radius: 24px;
+  ${bp.mobile} {
+    padding-top: 96px;
+    gap: 16px;
+  }
 `;
 
-const Title = styled(Display)`
-  z-index: 4;
-  padding: 0 24px;
+const Sub = styled.p`
+  max-width: 40ch;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: ${colors.inkLightSoft};
+`;
+
+const Scene3D = styled.div`
+  position: relative;
+  flex: 1;
+  width: min(940px, 92vw);
+  margin-top: 18px;
+`;
+
+const Web = styled.div`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 84%;
+`;
+
+const Phone = styled.div`
+  position: absolute;
+  top: 8%;
+  right: 0;
+  --phone-w: min(240px, 24vw);
+
+  ${bp.mobile} {
+    --phone-w: 30vw;
+  }
 `;
 
 export function Act7Climax() {
   const ref = useRef<HTMLElement>(null);
 
-  useScene(ref, ({ root, q, one, m, isDesktop }) => {
-    const planes = q("layer");
+  useScene(ref, ({ root, one, m }) => {
     const title = words(one("final-title"));
-    const spread = isDesktop ? 1 : 0.55;
+    const web = one("final-web");
+    const phone = one("final-phone");
 
-    gsap.set(planes, { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    gsap.set([web, phone], { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
 
-    const tl = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: pinned(root, "80%", chrome("dark", "final")),
-    });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "90%") });
 
-    tl.addLabel("expand", 0).fromTo(planes, { scale: 0.92 }, { scale: 1.08, duration: 1.2, ease: "editorial" }, "expand");
-    planes.forEach((plane, i) => {
-      const l = layers[i];
-      tl.to(
-        plane,
-        {
-          x: () => l.x * window.innerWidth * spread,
-          y: () => l.y * window.innerHeight,
-          z: l.z * m,
-          rotateX: l.rx * m,
-          rotateY: l.ry * m,
-          rotateZ: l.rz * m,
-          scale: l.s * (isDesktop ? 1 : 0.7),
-          duration: l.d,
-          ease: "editorial",
-        },
-        "expand+=1",
-      );
-    });
-    tl.addLabel("reveal", 2.6).from(
-      title,
-      { yPercent: 115, rotateZ: 2 * m, opacity: 0, duration: 1.6, stagger: 0.12, ease: "editorial" },
-      "reveal",
-    );
-    end(tl);
+    tl.from(title, { yPercent: 115, rotateZ: 2 * m, opacity: 0, duration: 1, stagger: 0.1, ease: "editorial" }, 0)
+      .from(one("final-sub"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.4)
+      .from(one("final-actions"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.6)
+      .fromTo(web, { y: () => window.innerHeight * 0.3, rotateX: 30 * m, rotateZ: -4 * m }, { y: 0, rotateX: 14 * m, rotateZ: -2 * m, duration: 2.4, ease: "editorial" }, 0)
+      .fromTo(phone, { y: () => window.innerHeight * 0.45, rotateY: -16 * m, rotateZ: 4 * m }, { y: 0, rotateY: -6 * m, rotateZ: 2 * m, duration: 2.4, ease: "editorial" }, 0);
   });
 
   return (
-    <Pinned ref={ref} $bg={colors.canvasDark}>
-      <Center>
-        {layers.map((l, i) => (
-          <Layer key={l.bg} data-gsap="layer" style={{ background: l.bg, zIndex: 3 - i }} />
-        ))}
-        <Title data-gsap="final-title">
+    <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
+      <Column>
+        <Display data-gsap="final-title">
           sua casa em dia<span style={{ color: colors.accent }}>.</span>
-        </Title>
-      </Center>
+        </Display>
+        <Sub data-gsap="final-sub">Crie sua conta grátis e veja o mês inteiro organizado em minutos.</Sub>
+        <Actions data-gsap="final-actions" style={{ justifyContent: "center" }}>
+          <Button href={links.register}>Criar conta grátis →</Button>
+          <Button href={links.login} $variant="light">
+            Entrar
+          </Button>
+        </Actions>
+        <Scene3D>
+          <Web data-gsap="final-web">
+            <WebAppFrame screen="web-home-light" />
+          </Web>
+          <Phone data-gsap="final-phone">
+            <IPhone16Mockup theme="dark" onDark width="var(--phone-w)">
+              <PhoneScreen screen="mobile-home-dark" gsap="final-screen" fallback={<HomeScreen gsap="final-screen" />} />
+            </IPhone16Mockup>
+          </Phone>
+        </Scene3D>
+      </Column>
     </Pinned>
   );
 }

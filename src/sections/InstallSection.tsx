@@ -15,8 +15,7 @@ import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { InstallAndroidScreen, InstallIosScreen } from "../components/screens";
 import { Tilt } from "../components/Tilt";
 import { Diamond } from "../components/Wordmark";
-import { setDock, setTone } from "../lib/chrome";
-import { Flip, gsap, ScrollTrigger } from "../lib/gsap";
+import { Flip, gsap } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors, fonts, media } from "../styles/tokens";
 
@@ -53,12 +52,12 @@ const guides: Record<Platform, { icon: Icon; title: string; text: string }[]> = 
 
 const Section = styled.section`
   position: relative;
-  padding: 150px 6vw 120px;
+  padding: 144px 6vw 120px;
   background: ${colors.canvas};
   color: ${colors.ink};
 
   ${bp.mobile} {
-    padding: 110px 22px 90px;
+    padding: 112px 22px 90px;
   }
 `;
 
@@ -279,20 +278,6 @@ export function InstallSection() {
   const [platform, setPlatform] = useState<Platform>("ios");
 
   useScene(ref, ({ root, q, one, reduced }) => {
-    ScrollTrigger.create({
-      trigger: root,
-      start: "top 85%",
-      end: "max",
-      onEnter: () => setDock("hidden"),
-      onLeaveBack: () => setDock("final"),
-    });
-    ScrollTrigger.create({
-      trigger: root,
-      start: "top 64px",
-      end: "max",
-      onEnter: () => setTone("light"),
-      onLeaveBack: () => setTone("dark"),
-    });
     if (reduced) return;
     gsap
       .timeline({ scrollTrigger: { trigger: root, start: "top 70%", once: true }, defaults: { ease: "editorial" } })
@@ -347,7 +332,7 @@ export function InstallSection() {
   };
 
   return (
-    <Section ref={ref} id="instalar">
+    <Section ref={ref} id="instalar" data-surface="light">
       <Intro>
         <Label data-gsap="intro">
           <Diamond /> APP NO CELULAR

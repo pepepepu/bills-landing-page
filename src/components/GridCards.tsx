@@ -109,7 +109,7 @@ type Props = { area: string };
 
 function Shell({ area, bg, ink = colors.onCta, children }: Props & { bg: string; ink?: string; children: ReactNode }) {
   return (
-    <Card $bg={bg} $ink={ink} style={{ gridArea: area }} data-gsap="grid-card">
+    <Card $bg={bg} $ink={ink} style={{ gridArea: area }} data-gsap="grid-card" data-surface="dark">
       <Body>{children}</Body>
     </Card>
   );

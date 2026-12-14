@@ -1,9 +1,10 @@
-import { useRef, type MouseEvent } from "react";
+import { useRef } from "react";
 import styled from "styled-components";
 import { ArrowUpRight, Briefcase, GithubLogo } from "@phosphor-icons/react";
 import { Wordmark } from "../components/Wordmark";
 import { links } from "../config/links";
 import { gsap } from "../lib/gsap";
+import { smoothTo } from "../lib/scroll";
 import { useScene } from "../hooks/useScene";
 import { bp, colors } from "../styles/tokens";
 
@@ -86,14 +87,6 @@ const Social = styled.div`
   }
 `;
 
-const smooth = (target: "top" | string) => (event: MouseEvent<HTMLAnchorElement>) => {
-  event.preventDefault();
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const el = target === "top" ? null : document.querySelector(target);
-  const top = el ? el.getBoundingClientRect().top + window.scrollY : 0;
-  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
-};
-
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
 
@@ -110,7 +103,7 @@ export function Footer() {
   });
 
   return (
-    <Foot ref={ref}>
+    <Foot ref={ref} data-surface="light">
       <Main>
         <Brand data-gsap="foot">
           <Wordmark />
@@ -119,10 +112,10 @@ export function Footer() {
         <Nav data-gsap="foot" aria-label="Links rápidos">
           <a href={links.register}>Criar conta</a>
           <a href={links.login}>Entrar</a>
-          <a href={links.install} onClick={smooth(links.install)}>
+          <a href={links.install} onClick={smoothTo(links.install)}>
             Como instalar
           </a>
-          <a href="#top" onClick={smooth("top")}>
+          <a href="#top" onClick={smoothTo("#top")}>
             Voltar ao topo
           </a>
         </Nav>

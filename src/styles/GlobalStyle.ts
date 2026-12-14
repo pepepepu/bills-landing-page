@@ -9,6 +9,7 @@ export const GlobalStyle = createGlobalStyle`
   html {
     -webkit-text-size-adjust: 100%;
     background: ${colors.canvas};
+    scroll-padding-top: 80px;
   }
 
   body {
