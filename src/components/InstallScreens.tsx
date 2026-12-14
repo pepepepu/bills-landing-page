@@ -306,7 +306,7 @@ const androidDock: App[] = [
 ];
 
 const Home = styled(ScreenLayer)<{ $round: boolean }>`
-  --icon: 3.05em;
+  --icon: 12.5cqw;
   --radius: ${({ $round }) => ($round ? "999px" : "23%")};
   display: flex;
   flex-direction: column;
