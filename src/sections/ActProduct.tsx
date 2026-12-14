@@ -1,14 +1,40 @@
 import { useRef } from "react";
 import styled from "styled-components";
-import { ForecastCard, SellerCard, SplitMiniCard } from "../components/FloatCards";
+import { ForecastCard, SellerCard } from "../components/FloatCards";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { Tilt } from "../components/Tilt";
-import { WebAppFrame } from "../components/WebAppFrame";
 import { counter, depth, gsap, pinned, words } from "../lib/gsap";
 import { useScene, type Scene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
 import { Chapter, Chapters, Copy, Heading, Lead, Pinned, Split, Stage } from "./shared";
+
+const hairline = "rgba(41, 40, 38, 0.12)";
+
+const manifesto: { text: string; accent?: boolean }[] = [
+  { text: "Finanças da casa não deveriam exigir planilhas, contas de cabeça nem cobranças constrangedoras. Com o" },
+  { text: "bills.,", accent: true },
+  { text: "cada entrada, parcela e divisão fica" },
+  { text: "clara desde o primeiro dia do mês.", accent: true },
+];
+
+const pillars = [
+  {
+    index: "01",
+    title: "Rateio proporcional à renda",
+    text: "Cada morador contribui na medida exata do que ganha, sem cálculos manuais.",
+  },
+  {
+    index: "02",
+    title: "Previsão real dos próximos meses",
+    text: "Saiba hoje o que sobra nos meses seguintes antes de assumir novas parcelas.",
+  },
+  {
+    index: "03",
+    title: "Vales separados do dinheiro",
+    text: "Compras no vale-alimentação ou refeição nunca distorcem o saldo real do seu caixa.",
+  },
+];
 
 const Layer = styled.div<{ $bg: string; $z: number }>`
   position: absolute;
@@ -41,121 +67,104 @@ const Editorial = styled.div`
   inset: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  padding: 104px 6vw 28px;
-  text-align: center;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: clamp(112px, 16svh, 160px) 6vw clamp(40px, 7svh, 72px);
+  color: ${colors.ink};
 
   ${bp.mobile} {
-    gap: 18px;
-    padding: 88px 20px 20px;
+    gap: 28px;
+    padding: 96px 22px 32px;
   }
 `;
 
-const Intro = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  max-width: 920px;
-
-  ${bp.phone} {
-    gap: 10px;
-  }
-`;
-
-const Kicker = styled.span`
-  font-family: ${fonts.sans};
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: ${colors.cta};
-
-  ${bp.phone} {
-    display: none;
-  }
-`;
-
-const CenterChapter = styled(Chapter)`
-  align-items: center;
-`;
-
-const CenterHeading = styled(Heading)`
-  font-size: clamp(2.4rem, 3.9vw, 3.9rem);
-  text-align: center;
+const Manifesto = styled.p`
+  max-width: 28ch;
+  font-family: ${fonts.serif};
+  font-size: clamp(2rem, 3.6vw, 3.9rem);
+  line-height: 1.16;
+  letter-spacing: -0.015em;
 
   ${bp.mobile} {
-    font-size: clamp(1.9rem, 8vw, 2.4rem);
+    max-width: none;
+    font-size: clamp(1.55rem, 6.4vw, 2.1rem);
+    line-height: 1.2;
   }
 `;
 
-const CenterLead = styled(Lead)`
-  max-width: 52ch;
-  text-align: center;
+const Lit = styled.span<{ $accent?: boolean }>`
+  color: ${({ $accent }) => ($accent ? colors.cta : colors.ink)};
+  opacity: 0.16;
+`;
+
+const Pillars = styled.ol`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 
   ${bp.mobile} {
-    max-width: 34ch;
+    grid-template-columns: 1fr;
   }
 `;
 
-const Showcase = styled.div`
+const Pillar = styled.li`
   position: relative;
-  flex: 1;
-  width: min(1120px, 100%);
-  min-height: 0;
-  container-type: size;
-  --phone-w: min(240px, 47cqh);
-  --card-w: min(250px, 24cqw, 44cqh);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  gap: 10px 14px;
+  padding-top: 22px;
 
   ${bp.mobile} {
-    --phone-w: min(60vw, 47cqh);
-    --card-w: min(46vw, 210px);
+    gap: 4px 12px;
+    padding: 14px 0;
   }
 `;
 
-const Place = styled.div<{ $z: number }>`
+const Rule = styled.span`
   position: absolute;
-  z-index: ${({ $z }) => $z};
-`;
-
-const WebPlace = styled(Place)`
   top: 0;
-  bottom: 0;
   left: 0;
-  display: flex;
-  align-items: center;
-  width: min(620px, 50cqw, 120cqh);
-
-  ${bp.mobile} {
-    display: none;
-  }
-`;
-
-const PhonePlace = styled(Place)`
-  top: 1cqh;
-  left: 50%;
-  transform: translateX(-50%);
-`;
-
-const ForecastPlace = styled(Place)`
-  top: 4cqh;
   right: 0;
+  height: 1px;
+  background: ${hairline};
+  transform-origin: left center;
+`;
+
+const Index = styled.span`
+  font-family: ${fonts.serif};
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: ${colors.cta};
+`;
+
+const PillarTitle = styled.h3`
+  font-family: ${fonts.serif};
+  font-size: clamp(1.25rem, 1.7vw, 1.7rem);
+  line-height: 1.15;
+  color: ${colors.ink};
 
   ${bp.mobile} {
-    top: auto;
-    bottom: 22cqh;
-    right: auto;
-    left: 0;
+    font-size: 1.18rem;
   }
 `;
 
-const SplitPlace = styled(Place)`
-  bottom: 4cqh;
-  right: 6cqw;
+const PillarText = styled.p`
+  grid-column: 2;
+  max-width: 34ch;
+  font-size: clamp(0.95rem, 1.05vw, 1.05rem);
+  line-height: 1.5;
+  color: ${colors.inkSoft};
 
-  ${bp.mobile} {
-    bottom: 4cqh;
-    right: 0;
+  ${bp.phone} {
+    font-size: 0.9rem;
+    line-height: 1.4;
   }
 `;
 
@@ -194,19 +203,16 @@ export function ActProduct() {
   useScene(ref, (s) => {
     const { root, q, one, m, isDesktop, isPhone } = s;
     const darkPhone = one("dark-phone");
-    const lightPhone = one("light-phone");
     const lift = () => window.innerHeight * (isDesktop ? 0.18 : 0.1);
     const dark = prepare(s, "dark");
-    const light = prepare(s, "light");
-    const lightIntro = [one("light-kicker"), ...light.aTitle, ...light.aText];
-    const forecastPlace = one("forecast-place");
-    const splitPlace = one("split-place");
+    const lit = q("lit");
+    const pillarItems = q("pillar");
 
-    depth([darkPhone, lightPhone], !isPhone);
-    gsap.set(lightIntro, { yPercent: 115, autoAlpha: 0 });
-    gsap.set(q("light-piece"), { autoAlpha: 0, y: 40 });
+    depth(darkPhone, !isPhone);
+    gsap.set(pillarItems, { autoAlpha: 0, y: 24 });
+    gsap.set(q("rule"), { scaleX: 0 });
 
-    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "260%") });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "320%") });
 
     tl.fromTo(darkPhone, { y: 50, rotateY: -10 * m }, { y: 0, rotateY: -3 * m, duration: 3, ease: "editorial" }, 0)
       .fromTo(one("dark-back"), { y: () => lift() * 1.4, rotateZ: -6 * m }, { y: () => -lift() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
@@ -239,19 +245,10 @@ export function ActProduct() {
     )
       .to(one("dark-content"), { opacity: 0.2, scale: 0.95, duration: 2, ease: "power2.inOut" }, 5.4)
       .set(one("dark-layer"), { autoAlpha: 0 }, 7.4)
-      .to(lightIntro, { yPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.03, ease: "editorial" }, 6.3)
-      .to(q("light-piece"), { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "editorial" }, 6.1)
-      .fromTo(one("light-web"), { scale: 0.94 }, { scale: 1, duration: 2.4, ease: "editorial" }, 6.1)
-      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: 0, rotateY: 0, duration: 2.4, ease: "editorial" }, 6.1);
-
-    tl.fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: 0.15, ease: "editorial" }, 6.6)
-      .fromTo(splitPlace, { opacity: 1 }, { opacity: 0.45, duration: 0.6 }, 6.6);
-
-    swapChapters(tl, light, m, 8.1);
-    push(tl, q("screen-income"), q("screen-agenda"), 8.1);
-    tl.to(forecastPlace, { opacity: 0.45, duration: 0.6 }, 7.8)
-      .to(splitPlace, { opacity: 1, scale: 1.04, duration: 0.6, ease: "editorial" }, 7.9)
-      .fromTo(q("split-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1, stagger: 0.12, ease: "editorial" }, 8.2);
+      .to(lit, { opacity: 1, duration: 0.25, stagger: 0.09 }, 6.6)
+      .to(q("rule"), { scaleX: 1, duration: 0.9, stagger: 0.25, ease: "editorial" }, 6.6 + lit.length * 0.09)
+      .to(pillarItems, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: "editorial" }, 6.8 + lit.length * 0.09)
+      .to({}, { duration: 0.6 });
   });
 
   return (
@@ -303,52 +300,25 @@ export function ActProduct() {
       </Layer>
       <Layer $bg={colors.canvas} $z={1} data-surface="light" data-gsap="light-layer" style={{ clipPath: "circle(0% at 50% 94%)" }}>
         <Editorial>
-          <Intro>
-            <Kicker data-gsap="light-kicker">O QUE O BILLS FAZ POR VOCÊ</Kicker>
-            <Chapters>
-              <CenterChapter data-gsap="light-a">
-                <CenterHeading $ink={colors.ink} data-gsap="light-a-title">
-                  Previsões reais, mês após mês
-                </CenterHeading>
-                <CenterLead $ink={colors.inkSoft} data-gsap="light-a-text">
-                  Veja hoje quanto vai sobrar nos próximos meses com base nas suas entradas, parcelas e contas fixas.
-                </CenterLead>
-              </CenterChapter>
-              <CenterChapter data-gsap="light-b" aria-hidden>
-                <CenterHeading $ink={colors.ink} data-gsap="light-b-title">
-                  Rateio justo entre moradores
-                </CenterHeading>
-                <CenterLead $ink={colors.inkSoft} data-gsap="light-b-text">
-                  Cada pessoa contribui na proporção da própria renda — com entradas pessoais e da casa separadas com clareza.
-                </CenterLead>
-              </CenterChapter>
-            </Chapters>
-          </Intro>
-          <Showcase>
-            <WebPlace $z={1} data-gsap="light-piece">
-              <WebAppFrame screen="web-home-light" data-gsap="light-web" />
-            </WebPlace>
-            <PhonePlace $z={3}>
-              <div data-gsap="light-phone">
-                <Tilt>
-                  <IPhone16Mockup theme="light" width="var(--phone-w)">
-                    <PhoneShot screen="mobile-entradas-light" gsap="screen-income" />
-                    <PhoneShot screen="mobile-agenda-light" gsap="screen-agenda" />
-                  </IPhone16Mockup>
-                </Tilt>
-              </div>
-            </PhonePlace>
-            <ForecastPlace $z={4} data-gsap="light-piece">
-              <div data-gsap="forecast-place">
-                <ForecastCard theme="light" gsap="forecast-light" width="var(--card-w)" />
-              </div>
-            </ForecastPlace>
-            <SplitPlace $z={4} data-gsap="light-piece">
-              <div data-gsap="split-place">
-                <SplitMiniCard gsap="split-light" width="var(--card-w)" />
-              </div>
-            </SplitPlace>
-          </Showcase>
+          <Manifesto>
+            {manifesto.flatMap((part, p) =>
+              part.text.split(" ").map((word, w) => (
+                <Lit key={`${p}-${w}`} data-gsap="lit" $accent={part.accent}>
+                  {word}{" "}
+                </Lit>
+              )),
+            )}
+          </Manifesto>
+          <Pillars>
+            {pillars.map((pillar) => (
+              <Pillar key={pillar.index}>
+                <Rule data-gsap="rule" aria-hidden />
+                <Index data-gsap="pillar">{pillar.index}</Index>
+                <PillarTitle data-gsap="pillar">{pillar.title}</PillarTitle>
+                <PillarText data-gsap="pillar">{pillar.text}</PillarText>
+              </Pillar>
+            ))}
+          </Pillars>
         </Editorial>
       </Layer>
     </Pinned>

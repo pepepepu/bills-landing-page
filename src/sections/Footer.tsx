@@ -107,12 +107,9 @@ export function Footer() {
       <Main>
         <Brand data-gsap="foot">
           <Wordmark />
-          <p>As contas? Deixa com o Bills.</p>
+          <p>As contas? Deixa com o bills.</p>
         </Brand>
         <Nav data-gsap="foot" aria-label="Links rápidos">
-          <a href={links.install} onClick={smoothTo(links.install)}>
-            Como instalar
-          </a>
           <a href="#top" onClick={smoothTo("#top")}>
             Voltar ao topo
           </a>

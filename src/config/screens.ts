@@ -5,7 +5,6 @@ export const screens = {
   "mobile-agenda-light": { kind: "mobile", alt: "Bills no celular: Agenda no modo claro" },
   "mobile-compras-dark": { kind: "mobile", alt: "Bills no celular: Compras no modo escuro" },
   "mobile-receber-dark": { kind: "mobile", alt: "Bills no celular: Quem te deve e Modo Vendedor no modo escuro" },
-  "web-home-light": { kind: "web", alt: "Bills na web: Início no modo claro" },
   "web-home-dark": { kind: "web", alt: "Bills na web: Início no modo escuro" },
 } as const;
 

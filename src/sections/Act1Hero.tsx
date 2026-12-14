@@ -81,45 +81,42 @@ const Pain = styled.div`
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 3.2cqh;
-  padding: 14cqh 11cqw;
+  justify-content: space-between;
+  padding: 7cqh 6cqw;
   font-family: ${fonts.sans};
 
   ${bp.mobile} {
-    gap: 2.6cqh;
-    padding: 14cqh 11cqw;
+    padding: 9cqh 8cqw;
   }
 `;
 
 const PainLabel = styled.span`
-  font-size: 2.1cqw;
+  font-size: max(14px, 2.6cqw);
   font-weight: 600;
   letter-spacing: 0.08em;
   color: ${colors.cta};
 
   ${bp.mobile} {
-    font-size: 3.6cqw;
+    font-size: 4cqw;
   }
 `;
 
 const PainTitle = styled.p`
-  max-width: 16ch;
   font-family: ${fonts.serif};
-  font-size: 4.4cqw;
-  line-height: 1.12;
+  font-size: 9cqw;
+  line-height: 1.04;
   letter-spacing: -0.01em;
   text-wrap: balance;
   color: ${colors.ink};
 
   ${bp.mobile} {
-    font-size: 8.4cqw;
+    font-size: 11cqw;
   }
 `;
 
 const PainLead = styled.p`
-  font-size: 2.2cqw;
-  line-height: 1.4;
+  font-size: max(14px, 2.8cqw);
+  font-weight: 500;
   color: ${colors.inkSoft};
 
   ${bp.mobile} {
@@ -200,9 +197,9 @@ export function Act1Hero() {
             </Sub>
           </HeroCopy>
           <Pain aria-hidden>
-            <PainLabel data-gsap="hero-pain">O PROBLEMA DE TODO MÊS</PainLabel>
-            <PainTitle data-gsap="hero-pain">Chega de perder o controle no meio do mês.</PainTitle>
-            <PainLead data-gsap="hero-pain">Tudo claro em um olhar.</PainLead>
+            <PainLabel data-gsap="hero-pain">TODO MÊS</PainLabel>
+            <PainTitle data-gsap="hero-pain">Quanto ainda dá pra gastar hoje?</PainTitle>
+            <PainLead data-gsap="hero-pain">Sem surpresa no dia 20.</PainLead>
           </Pain>
         </Hero>
         <InstallmentsCard area="1 / 3" />

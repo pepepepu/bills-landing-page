@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { WebAppFrame } from "../components/WebAppFrame";
-import { depth, gsap, pinned, words } from "../lib/gsap";
+import { depth, gsap, pinned } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors } from "../styles/tokens";
 import { Display, Pinned } from "./shared";
@@ -68,7 +68,7 @@ export function Act7Climax() {
   const ref = useRef<HTMLElement>(null);
 
   useScene(ref, ({ root, one, m, isPhone }) => {
-    const title = words(one("final-title"));
+    const title = one("final-title");
     const web = one("final-web");
     const phone = one("final-phone");
 
@@ -77,8 +77,8 @@ export function Act7Climax() {
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "90%") });
 
     gsap
-      .timeline({ scrollTrigger: { trigger: root, start: "top 65%", toggleActions: "play none none reverse" } })
-      .fromTo(title, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1, stagger: 0.1, ease: "editorial" })
+      .timeline({ scrollTrigger: { trigger: root, start: "top 65%", once: true } })
+      .fromTo(title, { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, ease: "editorial" })
       .fromTo(one("final-sub"), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "editorial" }, 0.35);
 
     tl.fromTo(web, { y: () => window.innerHeight * 0.3, rotateX: 30 * m, rotateZ: -4 * m }, { y: 0, rotateX: 14 * m, rotateZ: -2 * m, duration: 2.4, ease: "editorial" }, 0)
