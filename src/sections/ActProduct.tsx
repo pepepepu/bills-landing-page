@@ -3,8 +3,7 @@ import styled from "styled-components";
 import { Actions, Button } from "../components/Button";
 import { ForecastCard, SellerCard } from "../components/FloatCards";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
-import { PhoneScreen } from "../components/PhoneScreen";
-import { AgendaScreen, HomeScreen, IncomeScreen, ShoppingScreen } from "../components/screens";
+import { PhoneShot } from "../components/PhoneScreen";
 import { Tilt } from "../components/Tilt";
 import { WebAppFrame } from "../components/WebAppFrame";
 import { links } from "../config/links";
@@ -13,9 +12,12 @@ import { useScene, type Scene } from "../hooks/useScene";
 import { bp, colors } from "../styles/tokens";
 import { Chapter, Chapters, Copy, Heading, Lead, Pinned, Split, Stage } from "./shared";
 
-const Layer = styled.div<{ $bg: string }>`
+const Layer = styled.div<{ $bg: string; $z: number }>`
   position: absolute;
   inset: 0;
+  z-index: ${({ $z }) => $z};
+  overflow: hidden;
+  isolation: isolate;
   background: ${({ $bg }) => $bg};
 `;
 
@@ -31,8 +33,9 @@ const DesktopOnly = styled(Slot)`
   }
 `;
 
-const WebBack = styled(DesktopOnly)`
-  width: 84%;
+const BackPhone = styled(DesktopOnly)`
+  margin: 2% 0 0 2%;
+  --phone-w: min(220px, 22svh);
 `;
 
 const WebFront = styled(Slot)`
@@ -88,16 +91,13 @@ export function ActProduct() {
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "300%") });
 
     tl.fromTo(darkPhone, { y: 50, rotateY: -10 * m }, { y: 0, rotateY: -3 * m, duration: 3, ease: "editorial" }, 0)
-      .fromTo(q("home-row"), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.25, ease: "editorial" }, 0.2)
-      .fromTo(one("dark-web"), { y: () => depth() }, { y: () => -depth(), rotateZ: 1 * m, duration: 6.2 }, 0)
+      .fromTo(one("dark-back"), { y: () => depth() * 1.4, rotateZ: -6 * m }, { y: () => -depth() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
       .fromTo(one("forecast-dark"), { y: () => depth() * 0.9 }, { y: () => -depth() * 0.9, duration: 6.2 }, 0)
       .fromTo(q("forecast-dark-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.8, stagger: 0.2, ease: "editorial" }, 0.4);
-    counter(tl, q("home-rest")[0], 0, 978.59, 0.2, 2.2);
 
     swapChapters(tl, "dark", s, 3);
     push(tl, q("screen-home"), q("screen-shopping"), 3);
-    tl.fromTo(q("vale-split"), { scaleX: 0 }, { scaleX: 1, duration: 1, stagger: 0.2, ease: "editorial" }, 3.4)
-      .to(darkPhone, { rotateY: 4 * m, duration: 3.2, ease: "editorial" }, 3)
+    tl.to(darkPhone, { rotateY: 4 * m, duration: 3.2, ease: "editorial" }, 3)
       .fromTo(
         one("seller-card"),
         { y: () => depth() * 1.2, opacity: 0, rotateZ: 3 * m },
@@ -119,23 +119,19 @@ export function ActProduct() {
       { clipPath: "circle(155% at 50% 94%)", duration: 2, ease: "power2.inOut" },
       5.4,
     )
+      .set(one("dark-layer"), { autoAlpha: 0 }, 7.4)
       .fromTo(one("light-web"), { scale: 0.92, transformOrigin: "left center" }, { scale: 1, duration: 2.4, ease: "editorial" }, 5.4)
-      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: -20, rotateY: 3 * m, duration: 5.6 }, 5.4)
-      .fromTo(q("seg-thumb"), { xPercent: 0 }, { xPercent: 100, duration: 0.8, ease: "power2.inOut" }, 7.4);
-    counter(tl, q("income-total")[0], 6240, 9880, 7.4, 0.8);
+      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: -20, rotateY: 3 * m, duration: 5.6 }, 5.4);
 
     swapChapters(tl, "light", s, 8.6);
     push(tl, q("screen-income"), q("screen-agenda"), 8.6);
-    tl.fromTo(q("web-swap"), { opacity: 0, xPercent: 6 }, { opacity: 1, xPercent: 0, duration: 0.8, ease: "editorial" }, 8.4)
-      .fromTo(q("agenda-dot"), { scale: 0 }, { scale: 1, duration: 0.5, stagger: 0.1, ease: "soft-elastic" }, 8.9)
-      .fromTo(q("agenda-row"), { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.2, ease: "editorial" }, 9)
-      .fromTo(one("forecast-light"), { y: 140, rotateZ: 3 * m, opacity: 0 }, { y: 0, rotateZ: 0, opacity: 1, duration: 1.4, ease: "editorial" }, 8.8)
+    tl.fromTo(one("forecast-light"), { y: 140, rotateZ: 3 * m, opacity: 0 }, { y: 0, rotateZ: 0, opacity: 1, duration: 1.4, ease: "editorial" }, 8.8)
       .fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, 9.4);
   });
 
   return (
     <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
-      <Layer $bg={colors.canvasDark} data-surface="dark">
+      <Layer $bg={colors.canvasDark} $z={0} data-surface="dark" data-gsap="dark-layer">
         <Split>
           <Copy>
             <Chapters>
@@ -164,17 +160,19 @@ export function ActProduct() {
             </Actions>
           </Copy>
           <Stage>
-            <WebBack $x="start" $y="start" $z={1}>
-              <WebAppFrame screen="web-home-dark" theme="dark" data-gsap="dark-web" />
-            </WebBack>
+            <BackPhone $x="start" $y="start" $z={1} data-gsap="dark-back">
+              <IPhone16Mockup theme="dark" onDark width="var(--phone-w)">
+                <PhoneShot screen="mobile-receber-dark" />
+              </IPhone16Mockup>
+            </BackPhone>
             <DesktopOnly $x="end" $y="center" $z={1}>
               <ForecastCard gsap="forecast-dark" width="clamp(170px, 17vw, 250px)" />
             </DesktopOnly>
             <Slot $x="center" $y="center" $z={2} data-gsap="dark-phone">
               <Tilt>
                 <IPhone16Mockup theme="dark" onDark width="var(--phone-w)">
-                  <PhoneScreen screen="mobile-home-dark" gsap="screen-home" fallback={<HomeScreen />} />
-                  <PhoneScreen screen="mobile-compras-dark" gsap="screen-shopping" fallback={<ShoppingScreen />} />
+                  <PhoneShot screen="mobile-home-dark" gsap="screen-home" />
+                  <PhoneShot screen="mobile-compras-dark" gsap="screen-shopping" />
                 </IPhone16Mockup>
               </Tilt>
             </Slot>
@@ -184,7 +182,7 @@ export function ActProduct() {
           </Stage>
         </Split>
       </Layer>
-      <Layer $bg={colors.canvas} data-surface="light" data-gsap="light-layer" style={{ clipPath: "circle(0% at 50% 94%)" }}>
+      <Layer $bg={colors.canvas} $z={1} data-surface="light" data-gsap="light-layer" style={{ clipPath: "circle(0% at 50% 94%)" }}>
         <Split>
           <Copy>
             <Chapters>
@@ -215,13 +213,12 @@ export function ActProduct() {
           <Stage>
             <WebFront $x="start" $y="center" $z={1} data-gsap="light-web">
               <WebAppFrame screen="web-home-light" />
-              <WebAppFrame screen="web-calculadora-light" data-gsap="web-swap" />
             </WebFront>
             <PhoneSlot $x="end" $y="end" $z={2} data-gsap="light-phone">
               <Tilt>
                 <IPhone16Mockup theme="light" width="var(--phone-w)">
-                  <PhoneScreen screen="mobile-entradas-light" gsap="screen-income" fallback={<IncomeScreen />} />
-                  <PhoneScreen screen="mobile-agenda-light" gsap="screen-agenda" fallback={<AgendaScreen />} />
+                  <PhoneShot screen="mobile-entradas-light" gsap="screen-income" />
+                  <PhoneShot screen="mobile-agenda-light" gsap="screen-agenda" />
                 </IPhone16Mockup>
               </Tilt>
             </PhoneSlot>

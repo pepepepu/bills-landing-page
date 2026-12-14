@@ -1,7 +1,8 @@
 import { useRef } from "react";
 import styled from "styled-components";
 import { InstallmentsCard, ReceivableCard, SplitCard, SummaryCard, VoucherCard } from "../components/GridCards";
-import { WebAppFrame } from "../components/WebAppFrame";
+import { IPhone16Mockup } from "../components/IPhone16Mockup";
+import { PhoneShot } from "../components/PhoneScreen";
 import { counter, gsap, money, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
@@ -62,39 +63,9 @@ const Sub = styled.p`
 
 const Shot = styled.div`
   position: absolute;
-  inset: 4cqh 4cqw;
-`;
-
-const Summary = styled.div`
-  position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2cqh;
-  text-align: center;
-
-  span {
-    font-size: max(15px, 2.6cqw);
-    font-weight: 600;
-    color: ${colors.inkSoft};
-  }
-
-  strong {
-    font-family: ${fonts.serif};
-    font-weight: 400;
-    font-size: 13cqw;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-
-  small {
-    font-size: max(14px, 2.2cqw);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-    color: ${colors.inkSoft};
-  }
+  display: grid;
+  place-items: center;
 `;
 
 export function Act1Hero() {
@@ -128,7 +99,6 @@ export function Act1Hero() {
       .to(hero, { clipPath: `inset(0% round ${Math.round(28 / scale)}px)`, duration: 3, ease: "glide" }, "shrink")
       .to(one("hero-copy"), { yPercent: -18, rotateZ: -1 * m, clipPath: "inset(-20% -5% 120% -5%)", duration: 1.4 }, "shrink+=0.1")
       .to(one("hero-summary"), { opacity: 1, duration: 1.2 }, "shrink+=1.3");
-    counter(tl, q("hero-rest")[0], 0, 978.59, "shrink+=1.3", 2.2);
 
     tl.addLabel("gridReveal", 3.4)
       .to(cards, { opacity: 1, z: 0, scale: 1, duration: 1.8, ease: "editorial", stagger: { from: "center", amount: 0.25 } }, "gridReveal")
@@ -159,25 +129,16 @@ export function Act1Hero() {
         <Hero data-gsap="hero" data-surface="light">
           <HeroCopy data-gsap="hero-copy">
             <Title data-gsap="hero-title">
-              As contas? Deixa com o Bills<Dot>.</Dot>
+              As contas? Deixa com o bills<Dot>.</Dot>
             </Title>
             <Sub data-gsap="hero-sub">
               Entradas, contas, parcelas e o que cada morador paga — organizados mês a mês, sem planilhas quebradas.
             </Sub>
           </HeroCopy>
           <Shot data-gsap="hero-summary">
-            <WebAppFrame
-              screen="web-home-light"
-              fill
-              eager
-              fallback={
-                <Summary>
-                  <span>Restante em dezembro</span>
-                  <strong data-gsap="hero-rest">R$ 978,59</strong>
-                  <small>Entradas R$ 6.240,00 · Saídas R$ 5.261,41</small>
-                </Summary>
-              }
-            />
+            <IPhone16Mockup theme="light" width="38cqh">
+              <PhoneShot screen="mobile-home-light" />
+            </IPhone16Mockup>
           </Shot>
         </Hero>
         <InstallmentsCard area="1 / 3" />

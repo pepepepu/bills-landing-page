@@ -43,6 +43,11 @@ export const GlobalStyle = createGlobalStyle`
     cursor: pointer;
   }
 
+  .kw-mask {
+    padding: 0.06em 0.02em 0.22em;
+    margin: -0.06em -0.02em -0.22em;
+  }
+
   ::selection {
     background: ${colors.accent};
     color: ${colors.onCta};

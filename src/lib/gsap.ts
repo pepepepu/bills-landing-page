@@ -32,7 +32,7 @@ export const pinned = (
   ...vars,
 });
 
-export const words = (el: Element) => SplitText.create(el, { type: "words", mask: "words" }).words;
+export const words = (el: Element) => SplitText.create(el, { type: "words", mask: "words", wordsClass: "kw" }).words;
 
 export const counter = (
   tl: gsap.core.Timeline,

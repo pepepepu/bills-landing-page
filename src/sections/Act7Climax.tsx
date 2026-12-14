@@ -2,8 +2,7 @@ import { useRef } from "react";
 import styled from "styled-components";
 import { Actions, Button } from "../components/Button";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
-import { PhoneScreen } from "../components/PhoneScreen";
-import { HomeScreen } from "../components/screens";
+import { PhoneShot } from "../components/PhoneScreen";
 import { WebAppFrame } from "../components/WebAppFrame";
 import { links } from "../config/links";
 import { gsap, pinned, words } from "../lib/gsap";
@@ -92,11 +91,11 @@ export function Act7Climax() {
         </Actions>
         <Scene3D>
           <Web data-gsap="final-web">
-            <WebAppFrame screen="web-home-light" />
+            <WebAppFrame screen="web-home-dark" theme="dark" />
           </Web>
           <Phone data-gsap="final-phone">
-            <IPhone16Mockup theme="dark" onDark width="var(--phone-w)">
-              <PhoneScreen screen="mobile-home-dark" gsap="final-screen" fallback={<HomeScreen gsap="final-screen" />} />
+            <IPhone16Mockup theme="light" onDark width="var(--phone-w)">
+              <PhoneShot screen="mobile-home-light" />
             </IPhone16Mockup>
           </Phone>
         </Scene3D>

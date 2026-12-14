@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import styled from "styled-components";
 import { ImageSquare } from "@phosphor-icons/react";
 import { hasScreen, screenFolder, screens, screenSrc, type ScreenKey } from "../config/screens";
@@ -95,12 +94,11 @@ type Props = {
   theme?: Theme;
   fill?: boolean;
   eager?: boolean;
-  fallback?: ReactNode;
   className?: string;
   [key: `data-${string}`]: string | undefined;
 };
 
-export function WebAppFrame({ screen, theme = "light", fill = false, eager = false, fallback, className, ...data }: Props) {
+export function WebAppFrame({ screen, theme = "light", fill = false, eager = false, className, ...data }: Props) {
   const ready = hasScreen(screen);
   return (
     <Frame $theme={theme} $fill={fill} className={className} data-surface={theme} {...data}>
@@ -114,15 +112,13 @@ export function WebAppFrame({ screen, theme = "light", fill = false, eager = fal
         {ready ? (
           <img src={screenSrc(screen)} alt={screens[screen].alt} loading={eager ? "eager" : "lazy"} decoding="async" />
         ) : (
-          fallback ?? (
-            <Pending $theme={theme} role="img" aria-label={screens[screen].alt}>
+          <Pending $theme={theme} role="img" aria-label={screens[screen].alt}>
               <ImageSquare />
               <strong>Tela pendente</strong>
               <code>
                 {screenFolder}/{screen}.png
               </code>
             </Pending>
-          )
         )}
       </View>
     </Frame>

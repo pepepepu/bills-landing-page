@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import styled from "styled-components";
 import {
   AndroidLogo,
@@ -12,7 +12,8 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
-import { InstallAndroidScreen, InstallIosScreen } from "../components/screens";
+import { AndroidMockup } from "../components/AndroidMockup";
+import { AndroidChrome, AndroidHome, IosHome, IosSafari } from "../components/InstallScreens";
 import { Tilt } from "../components/Tilt";
 import { Diamond } from "../components/Wordmark";
 import { Flip, gsap } from "../lib/gsap";
@@ -171,15 +172,26 @@ const Steps = styled.ol`
 `;
 
 const Step = styled.li`
+  & + & {
+    border-top: 1px solid ${colors.line};
+  }
+`;
+
+const StepButton = styled.button<{ $on: boolean }>`
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   align-items: start;
   gap: 16px;
+  width: 100%;
   min-height: 112px;
   padding: 24px;
+  text-align: left;
+  background: ${({ $on }) => ($on ? colors.surfaceAlt : "transparent")};
+  box-shadow: ${({ $on }) => ($on ? `inset 3px 0 0 ${colors.cta}` : "none")};
+  transition: background-color 0.2s ease;
 
-  & + & {
-    border-top: 1px solid ${colors.line};
+  &:hover {
+    background: ${colors.surfaceAlt};
   }
 
   ${bp.mobile} {
@@ -188,14 +200,14 @@ const Step = styled.li`
   }
 `;
 
-const Index = styled.span`
+const Index = styled.span<{ $on: boolean }>`
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 999px;
-  background: ${colors.ink};
-  color: ${colors.canvas};
+  background: ${({ $on }) => ($on ? colors.cta : colors.ink)};
+  color: ${colors.onCta};
   font-size: 0.85rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -235,36 +247,9 @@ const Preview = styled.div`
   --phone-w: min(290px, 68vw);
 `;
 
-const playIos = (root: HTMLElement) => {
-  const q = gsap.utils.selector(root);
-  return gsap
-    .timeline({ repeat: -1, repeatDelay: 0.8, defaults: { ease: "editorial" } })
-    .set(q("[data-gsap='ios-sheet']"), { yPercent: 115 })
-    .set(q("[data-gsap='ios-scrim']"), { opacity: 0 })
-    .to(q("[data-gsap='ios-share']"), { scale: 1.18, duration: 0.35, yoyo: true, repeat: 1, ease: "power2.inOut" }, 0.6)
-    .to(q("[data-gsap='ios-scrim']"), { opacity: 1, duration: 0.5 }, 1.3)
-    .to(q("[data-gsap='ios-sheet']"), { yPercent: 0, duration: 0.9 }, 1.3)
-    .fromTo(q("[data-gsap='ios-add']"), { scale: 1 }, { scale: 1.05, duration: 0.3, yoyo: true, repeat: 3, ease: "power1.inOut" }, 2.4)
-    .to(q("[data-gsap='ios-sheet']"), { yPercent: 115, duration: 0.7, ease: "power2.in" }, 5)
-    .to(q("[data-gsap='ios-scrim']"), { opacity: 0, duration: 0.5 }, 5.1);
-};
-
-const playAndroid = (root: HTMLElement) => {
-  const q = gsap.utils.selector(root);
-  return gsap
-    .timeline({ repeat: -1, repeatDelay: 0.8, defaults: { ease: "editorial" } })
-    .set(q("[data-gsap='and-modal']"), { opacity: 0, scale: 0.9 })
-    .set(q("[data-gsap='and-scrim']"), { opacity: 0 })
-    .set(q("[data-gsap='and-home']"), { opacity: 0 })
-    .set(q("[data-gsap='and-icon']"), { scale: 0, opacity: 0 })
-    .to(q("[data-gsap='and-menu']"), { scale: 1.2, duration: 0.35, yoyo: true, repeat: 1, ease: "power2.inOut" }, 0.6)
-    .to(q("[data-gsap='and-scrim']"), { opacity: 1, duration: 0.5 }, 1.3)
-    .to(q("[data-gsap='and-modal']"), { opacity: 1, scale: 1, duration: 0.7 }, 1.3)
-    .to(q("[data-gsap='and-install']"), { scale: 1.1, duration: 0.3, yoyo: true, repeat: 1, ease: "power1.inOut" }, 2.6)
-    .to(q("[data-gsap='and-home']"), { opacity: 1, duration: 0.6 }, 3.4)
-    .to(q("[data-gsap='and-icon']"), { scale: 1, opacity: 1, duration: 0.8, ease: "soft-elastic" }, 3.8)
-    .to(q("[data-gsap='and-home']"), { opacity: 0, duration: 0.5 }, 6.4)
-    .to(q("[data-gsap='and-modal'], [data-gsap='and-scrim']"), { opacity: 0, duration: 0.4 }, 6.4);
+const screensFor = (platform: Platform, step: number) => {
+  if (platform === "ios") return step === 2 ? <IosHome /> : <IosSafari sheet={step === 1} />;
+  return step === 2 ? <AndroidHome /> : <AndroidChrome dialog={step === 1} />;
 };
 
 export function InstallSection() {
@@ -274,8 +259,8 @@ export function InstallSection() {
   const stepsRef = useRef<HTMLOListElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
   const direction = useRef(0);
-  const busy = useRef(false);
   const [platform, setPlatform] = useState<Platform>("ios");
+  const [step, setStep] = useState(0);
 
   useScene(ref, ({ root, q, one, reduced }) => {
     if (reduced) return;
@@ -286,50 +271,49 @@ export function InstallSection() {
       .from(one("install-phone"), { y: 80, opacity: 0, duration: 1.1 }, "<");
   });
 
+  useEffect(() => {
+    if (window.matchMedia(media.reduced).matches) return;
+    const timer = window.setTimeout(() => setStep((current) => (current + 1) % 3), 4200);
+    return () => window.clearTimeout(timer);
+  }, [platform, step]);
+
   useLayoutEffect(() => {
     const screen = screenRef.current;
     if (!screen) return;
     const mm = gsap.matchMedia();
     mm.add(`not all and ${media.reduced}`, () => {
-      if (direction.current !== 0) {
+      const q = gsap.utils.selector(screen);
+      gsap.fromTo(screen, { opacity: 0.4 }, { opacity: 1, duration: 0.35, ease: "power1.out" });
+      gsap.fromTo(q("[data-gsap='ring']"), { scale: 0.85, opacity: 1 }, { scale: 1.15, opacity: 0.35, duration: 0.9, repeat: -1, yoyo: true, ease: "power1.inOut" });
+      gsap.from(q("[data-gsap='scrim']"), { opacity: 0, duration: 0.4 });
+      gsap.from(q("[data-gsap='sheet']"), { yPercent: 105, duration: 0.7, ease: "editorial" });
+      gsap.from(q("[data-gsap='dialog']"), { scale: 0.92, opacity: 0, duration: 0.5, ease: "editorial" });
+      gsap.fromTo(q("[data-gsap='hot']"), { scale: 1 }, { scale: 1.04, duration: 0.45, delay: 0.7, repeat: 3, yoyo: true, ease: "power1.inOut" });
+      gsap.from(q("[data-gsap='badge']"), { scale: 0, opacity: 0, duration: 0.6, delay: 0.3, ease: "soft-elastic" });
+      if (direction.current !== 0 && stepsRef.current) {
         gsap.fromTo(
-          stepsRef.current ? stepsRef.current.children : [],
+          stepsRef.current.children,
           { opacity: 0, x: 24 * direction.current },
-          { opacity: 1, x: 0, duration: 0.5, stagger: 0.07, ease: "editorial", onComplete: () => void (busy.current = false) },
+          { opacity: 1, x: 0, duration: 0.5, stagger: 0.07, ease: "editorial" },
         );
-        gsap.fromTo(screen, { opacity: 0, xPercent: 10 * direction.current }, { opacity: 1, xPercent: 0, duration: 0.55, ease: "editorial" });
+        gsap.fromTo(screen, { xPercent: 8 * direction.current }, { xPercent: 0, duration: 0.5, ease: "editorial" });
+        direction.current = 0;
       }
-      platform === "ios" ? playIos(screen) : playAndroid(screen);
     });
     return () => mm.revert();
-  }, [platform]);
+  }, [platform, step]);
 
   const choose = (next: Platform) => {
-    if (next === platform || busy.current || !segRef.current || !thumbRef.current) return;
-    busy.current = true;
-    const dir = next === "android" ? 1 : -1;
+    if (next === platform || !segRef.current || !thumbRef.current) return;
     const state = Flip.getState(thumbRef.current);
     segRef.current.dataset.platform = next;
     Flip.from(state, { duration: 0.55, ease: "soft-elastic" });
-    const reduce = window.matchMedia(media.reduced).matches;
-    const swap = () => {
-      direction.current = dir;
-      busy.current = !reduce;
-      setPlatform(next);
-    };
-    if (reduce || !stepsRef.current || !screenRef.current) {
-      swap();
-      return;
-    }
-    gsap.to([...Array.from(stepsRef.current.children), screenRef.current], {
-      opacity: 0,
-      x: (i) => (i < 3 ? -20 * dir : 0),
-      duration: 0.22,
-      stagger: 0.03,
-      ease: "power2.in",
-      onComplete: swap,
-    });
+    direction.current = next === "android" ? 1 : -1;
+    setPlatform(next);
+    setStep(0);
   };
+
+  const theme = step === 2 ? "dark" : "light";
 
   return (
     <Section ref={ref} id="instalar" data-surface="light">
@@ -358,26 +342,36 @@ export function InstallSection() {
       </Seg>
       <Columns>
         <Steps ref={stepsRef}>
-          {guides[platform].map((step, i) => (
+          {guides[platform].map((item, i) => (
             <Step key={i} data-gsap="install-step">
-              <Index>{i + 1}</Index>
-              <IconBox>
-                <step.icon weight="duotone" />
-              </IconBox>
-              <StepText>
-                <strong>{step.title}</strong>
-                <p>{step.text}</p>
-              </StepText>
+              <StepButton type="button" $on={step === i} aria-pressed={step === i} onClick={() => setStep(i)}>
+                <Index $on={step === i}>{i + 1}</Index>
+                <IconBox>
+                  <item.icon weight="duotone" />
+                </IconBox>
+                <StepText>
+                  <strong>{item.title}</strong>
+                  <p>{item.text}</p>
+                </StepText>
+              </StepButton>
             </Step>
           ))}
         </Steps>
         <Preview data-gsap="install-phone">
           <Tilt strength={0.7}>
-            <IPhone16Mockup theme="light" width="var(--phone-w)" label="Prévia da instalação do Bills">
-              <div ref={screenRef} style={{ position: "absolute", inset: 0 }}>
-                {platform === "ios" ? <InstallIosScreen /> : <InstallAndroidScreen />}
-              </div>
-            </IPhone16Mockup>
+            {platform === "ios" ? (
+              <IPhone16Mockup theme={theme} width="var(--phone-w)" label="Prévia da instalação no iPhone">
+                <div ref={screenRef} style={{ position: "absolute", inset: 0 }}>
+                  {screensFor(platform, step)}
+                </div>
+              </IPhone16Mockup>
+            ) : (
+              <AndroidMockup theme={theme} width="var(--phone-w)" label="Prévia da instalação no Android">
+                <div ref={screenRef} style={{ position: "absolute", inset: 0 }}>
+                  {screensFor(platform, step)}
+                </div>
+              </AndroidMockup>
+            )}
           </Tilt>
         </Preview>
       </Columns>

@@ -13,15 +13,13 @@ const Bar = styled.header`
   left: 0;
   right: 0;
   height: 64px;
-  background: rgba(250, 249, 241, 0.88);
-  border-bottom: 1px solid ${colors.line};
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  backdrop-filter: none;
   color: ${colors.ink};
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
 
   &[data-tone="dark"] {
-    background: rgba(18, 18, 17, 0.86);
-    border-bottom-color: ${colors.lineDark};
     color: ${colors.inkLight};
   }
 `;
@@ -72,12 +70,20 @@ const Secondary = styled.a`
   height: 36px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid ${colors.line};
+  border: 1px solid rgba(41, 40, 38, 0.32);
   font-size: 0.88rem;
   font-weight: 600;
 
+  &:hover {
+    border-color: ${colors.ink};
+  }
+
   [data-tone="dark"] & {
-    border-color: ${colors.lineDark};
+    border-color: rgba(245, 244, 239, 0.36);
+  }
+
+  [data-tone="dark"] &:hover {
+    border-color: ${colors.inkLight};
   }
 `;
 
@@ -86,7 +92,9 @@ const Primary = styled(Secondary)`
   background: ${colors.cta};
   color: ${colors.onCta};
 
-  [data-tone="dark"] & {
+  &:hover,
+  [data-tone="dark"] &,
+  [data-tone="dark"] &:hover {
     border-color: ${colors.cta};
   }
 

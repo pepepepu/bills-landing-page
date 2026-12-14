@@ -16,7 +16,7 @@ export const Split = styled.div`
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   align-items: center;
   gap: 4vw;
-  padding: 96px 6vw 104px;
+  padding: 112px 6vw 64px;
   --phone-w: min(290px, 29svh);
 
   ${bp.mobile} {
@@ -24,7 +24,7 @@ export const Split = styled.div`
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
     gap: 14px;
-    padding: 76px 22px 92px;
+    padding: 92px 22px 40px;
     --phone-w: min(200px, 20svh);
   }
 `;

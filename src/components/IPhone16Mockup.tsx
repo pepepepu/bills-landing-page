@@ -42,6 +42,10 @@ const Screen = styled.div<{ $theme: MockTheme }>`
   font-family: ${fonts.sans};
   font-size: 4.1cqw;
   line-height: 1.3;
+
+  &:has([data-real]) > [data-status] {
+    display: none;
+  }
 `;
 
 const Island = styled.span`
@@ -128,7 +132,7 @@ const Battery = styled.span`
 
 const Viewport = styled.div`
   position: absolute;
-  inset: 3.6em 0 0;
+  inset: 0;
   overflow: hidden;
 `;
 
@@ -170,7 +174,7 @@ export function IPhone16Mockup({
       <Frame $onDark={onDark} />
       <Screen $theme={theme}>
         <Island />
-        <Status>
+        <Status data-status>
           <span>09:41</span>
           <Icons>
             <Signal>

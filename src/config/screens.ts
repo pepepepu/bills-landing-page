@@ -1,14 +1,12 @@
 export const screens = {
-  "web-home-light": { kind: "web", alt: "Bills na web: Início no modo claro" },
-  "web-home-dark": { kind: "web", alt: "Bills na web: Início no modo escuro" },
-  "web-agenda-light": { kind: "web", alt: "Bills na web: Agenda no modo claro" },
-  "web-entradas-light": { kind: "web", alt: "Bills na web: Entradas no modo claro" },
-  "web-calculadora-light": { kind: "web", alt: "Bills na web: Calculadora e Fita da Conta no modo claro" },
-  "web-receber-dark": { kind: "web", alt: "Bills na web: A receber e Modo Vendedor no modo escuro" },
+  "mobile-home-light": { kind: "mobile", alt: "Bills no celular: Início no modo claro" },
   "mobile-home-dark": { kind: "mobile", alt: "Bills no celular: Início no modo escuro" },
   "mobile-entradas-light": { kind: "mobile", alt: "Bills no celular: Entradas no modo claro" },
   "mobile-agenda-light": { kind: "mobile", alt: "Bills no celular: Agenda no modo claro" },
   "mobile-compras-dark": { kind: "mobile", alt: "Bills no celular: Compras no modo escuro" },
+  "mobile-receber-dark": { kind: "mobile", alt: "Bills no celular: Quem te deve e Modo Vendedor no modo escuro" },
+  "web-home-light": { kind: "web", alt: "Bills na web: Início no modo claro" },
+  "web-home-dark": { kind: "web", alt: "Bills na web: Início no modo escuro" },
 } as const;
 
 export type ScreenKey = keyof typeof screens;
