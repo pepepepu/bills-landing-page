@@ -9,31 +9,11 @@ import { useScene, type Scene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
 import { Chapter, Chapters, Copy, Heading, Lead, Pinned, Split, Stage } from "./shared";
 
-const hairline = "rgba(41, 40, 38, 0.12)";
-
 const manifesto: { text: string; accent?: boolean }[] = [
   { text: "Finanças da casa não deveriam exigir planilhas, contas de cabeça nem cobranças constrangedoras. Com o" },
   { text: "bills.,", accent: true },
   { text: "cada entrada, parcela e divisão fica" },
   { text: "clara desde o primeiro dia do mês.", accent: true },
-];
-
-const pillars = [
-  {
-    index: "01",
-    title: "Rateio proporcional à renda",
-    text: "Cada morador contribui na medida exata do que ganha, sem cálculos manuais.",
-  },
-  {
-    index: "02",
-    title: "Previsão real dos próximos meses",
-    text: "Saiba hoje o que sobra nos meses seguintes antes de assumir novas parcelas.",
-  },
-  {
-    index: "03",
-    title: "Vales separados do dinheiro",
-    text: "Compras no vale-alimentação ou refeição nunca distorcem o saldo real do seu caixa.",
-  },
 ];
 
 const Layer = styled.div<{ $bg: string; $z: number }>`
@@ -66,30 +46,29 @@ const Editorial = styled.div`
   position: absolute;
   inset: 0;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 40px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: clamp(112px, 16svh, 160px) 6vw clamp(40px, 7svh, 72px);
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 104px 6vw 56px;
   color: ${colors.ink};
 
   ${bp.mobile} {
-    gap: 28px;
-    padding: 96px 22px 32px;
+    padding: 88px 22px 40px;
   }
 `;
 
 const Manifesto = styled.p`
-  max-width: 28ch;
+  max-width: 30ch;
   font-family: ${fonts.serif};
-  font-size: clamp(2rem, 3.6vw, 3.9rem);
-  line-height: 1.16;
-  letter-spacing: -0.015em;
+  font-size: clamp(2.4rem, min(4.4vw, 7svh), 5rem);
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+  text-align: center;
+  text-wrap: balance;
 
   ${bp.mobile} {
     max-width: none;
-    font-size: clamp(1.55rem, 6.4vw, 2.1rem);
+    font-size: clamp(1.9rem, min(8.4vw, 4.6svh), 2.6rem);
     line-height: 1.2;
   }
 `;
@@ -97,75 +76,6 @@ const Manifesto = styled.p`
 const Lit = styled.span<{ $accent?: boolean }>`
   color: ${({ $accent }) => ($accent ? colors.cta : colors.ink)};
   opacity: 0.16;
-`;
-
-const Pillars = styled.ol`
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(24px, 3vw, 48px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  ${bp.mobile} {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const Pillar = styled.li`
-  position: relative;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: start;
-  gap: 10px 14px;
-  padding-top: 22px;
-
-  ${bp.mobile} {
-    gap: 4px 12px;
-    padding: 14px 0;
-  }
-`;
-
-const Rule = styled.span`
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: ${hairline};
-  transform-origin: left center;
-`;
-
-const Index = styled.span`
-  font-family: ${fonts.serif};
-  font-size: 1rem;
-  line-height: 1.5;
-  font-variant-numeric: tabular-nums;
-  color: ${colors.cta};
-`;
-
-const PillarTitle = styled.h3`
-  font-family: ${fonts.serif};
-  font-size: clamp(1.25rem, 1.7vw, 1.7rem);
-  line-height: 1.15;
-  color: ${colors.ink};
-
-  ${bp.mobile} {
-    font-size: 1.18rem;
-  }
-`;
-
-const PillarText = styled.p`
-  grid-column: 2;
-  max-width: 34ch;
-  font-size: clamp(0.95rem, 1.05vw, 1.05rem);
-  line-height: 1.5;
-  color: ${colors.inkSoft};
-
-  ${bp.phone} {
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
 `;
 
 const prepare = (s: Scene, scope: string) => {
@@ -206,13 +116,10 @@ export function ActProduct() {
     const lift = () => window.innerHeight * (isDesktop ? 0.18 : 0.1);
     const dark = prepare(s, "dark");
     const lit = q("lit");
-    const pillarItems = q("pillar");
 
     depth(darkPhone, !isPhone);
-    gsap.set(pillarItems, { autoAlpha: 0, y: 24 });
-    gsap.set(q("rule"), { scaleX: 0 });
 
-    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "320%") });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "280%") });
 
     tl.fromTo(darkPhone, { y: 50, rotateY: -10 * m }, { y: 0, rotateY: -3 * m, duration: 3, ease: "editorial" }, 0)
       .fromTo(one("dark-back"), { y: () => lift() * 1.4, rotateZ: -6 * m }, { y: () => -lift() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
@@ -245,10 +152,7 @@ export function ActProduct() {
     )
       .to(one("dark-content"), { opacity: 0.2, scale: 0.95, duration: 2, ease: "power2.inOut" }, 5.4)
       .set(one("dark-layer"), { autoAlpha: 0 }, 7.4)
-      .to(lit, { opacity: 1, duration: 0.25, stagger: 0.09 }, 6.6)
-      .to(q("rule"), { scaleX: 1, duration: 0.9, stagger: 0.25, ease: "editorial" }, 6.6 + lit.length * 0.09)
-      .to(pillarItems, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09, ease: "editorial" }, 6.8 + lit.length * 0.09)
-      .to({}, { duration: 0.6 });
+      .to(lit, { opacity: 1, duration: 0.25, stagger: 0.09 }, 6.6);
   });
 
   return (
@@ -309,16 +213,6 @@ export function ActProduct() {
               )),
             )}
           </Manifesto>
-          <Pillars>
-            {pillars.map((pillar) => (
-              <Pillar key={pillar.index}>
-                <Rule data-gsap="rule" aria-hidden />
-                <Index data-gsap="pillar">{pillar.index}</Index>
-                <PillarTitle data-gsap="pillar">{pillar.title}</PillarTitle>
-                <PillarText data-gsap="pillar">{pillar.text}</PillarText>
-              </Pillar>
-            ))}
-          </Pillars>
         </Editorial>
       </Layer>
     </Pinned>
