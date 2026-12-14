@@ -23,9 +23,9 @@ export const Split = styled.div`
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(0, 1fr);
     align-items: stretch;
-    gap: 14px;
-    padding: 92px 22px 40px;
-    --phone-w: min(200px, 20svh);
+    gap: 18px;
+    padding: 88px 22px 24px;
+    --phone-w: min(64vw, 27svh);
   }
 `;
 
@@ -42,6 +42,9 @@ export const Copy = styled.div`
 export const Chapters = styled.div`
   position: relative;
   display: grid;
+  overflow: hidden;
+  padding-block: 0.14em;
+  margin-block: -0.14em;
 
   > * {
     grid-area: 1 / 1;
@@ -49,6 +52,7 @@ export const Chapters = styled.div`
 `;
 
 export const Chapter = styled.div`
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -61,12 +65,13 @@ export const Chapter = styled.div`
 export const Heading = styled.h2<{ $ink: string }>`
   font-family: ${fonts.serif};
   font-size: clamp(2.6rem, 4.6vw, 4.6rem);
-  line-height: 1.04;
+  line-height: 1.1;
   letter-spacing: -0.015em;
+  text-wrap: balance;
   color: ${({ $ink }) => $ink};
 
   ${bp.mobile} {
-    font-size: clamp(1.8rem, 8vw, 2.4rem);
+    font-size: clamp(2rem, 8.6vw, 2.6rem);
   }
 `;
 

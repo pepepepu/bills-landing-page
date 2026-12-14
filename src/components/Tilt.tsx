@@ -1,9 +1,12 @@
 import { useRef, type ReactNode } from "react";
 import styled from "styled-components";
 import { useTilt } from "../hooks/useTilt";
+import { media } from "../styles/tokens";
 
 const Inner = styled.div`
-  transform-style: preserve-3d;
+  @media ${media.hover} {
+    transform-style: preserve-3d;
+  }
 `;
 
 export function Tilt({ children, strength = 1, className }: { children: ReactNode; strength?: number; className?: string }) {

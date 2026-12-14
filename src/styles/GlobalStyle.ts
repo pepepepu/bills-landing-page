@@ -44,8 +44,8 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   .kw-mask {
-    padding: 0.06em 0.02em 0.22em;
-    margin: -0.06em -0.02em -0.22em;
+    padding: 0.14em 0.04em;
+    margin: -0.14em -0.04em;
   }
 
   ::selection {

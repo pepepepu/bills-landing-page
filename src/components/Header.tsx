@@ -40,13 +40,22 @@ const Inner = styled.div`
 `;
 
 const Home = styled.a`
+  flex-shrink: 0;
   font-size: 1.55rem;
+
+  ${bp.phone} {
+    font-size: 1.35rem;
+  }
 `;
 
 const Nav = styled.nav`
   display: flex;
   align-items: center;
   gap: 8px;
+
+  ${bp.phone} {
+    gap: 6px;
+  }
 `;
 
 const Install = styled.a`
@@ -73,9 +82,16 @@ const Secondary = styled.a`
   border: 1px solid rgba(41, 40, 38, 0.32);
   font-size: 0.88rem;
   font-weight: 600;
+  white-space: nowrap;
 
   &:hover {
     border-color: ${colors.ink};
+  }
+
+  ${bp.phone} {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 0.84rem;
   }
 
   [data-tone="dark"] & {

@@ -1,5 +1,5 @@
 import styled, { css } from "styled-components";
-import { colors, fonts } from "../styles/tokens";
+import { bp, colors, fonts } from "../styles/tokens";
 
 type Variant = "cta" | "light" | "dark" | "ghost";
 
@@ -48,6 +48,12 @@ export const Button = styled.a<{ $variant?: Variant; $small?: boolean }>`
   white-space: nowrap;
   transition: background-color 0.2s ease;
   ${({ $variant = "cta" }) => variants[$variant]}
+
+  ${bp.phone} {
+    height: ${({ $small }) => ($small ? "40px" : "46px")};
+    padding: 0 ${({ $small }) => ($small ? "16px" : "20px")};
+    font-size: 0.92rem;
+  }
 `;
 
 export const Actions = styled.div`

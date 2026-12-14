@@ -6,13 +6,13 @@ import { bp, category, colors, fonts } from "../styles/tokens";
 import { Pinned } from "./shared";
 
 const modules = [
-  { name: "Entradas", c: category.income },
-  { name: "Contas", c: category.bills },
-  { name: "Dívidas", c: category.debts },
-  { name: "Assinaturas", c: category.subscriptions },
-  { name: "Compras", c: category.shopping },
+  { name: "suas entradas", c: category.income },
+  { name: "suas contas", c: category.bills },
+  { name: "suas dívidas", c: category.debts },
+  { name: "suas assinaturas", c: category.subscriptions },
+  { name: "suas compras", c: category.shopping },
   { name: "quem te deve", c: category.receivable },
-  { name: "Modo Vendedor", c: category.seller },
+  { name: "suas vendas", c: category.seller },
 ];
 
 const Row = styled.div`
@@ -21,32 +21,43 @@ const Row = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(20px, 3vw, 48px);
+  gap: clamp(20px, 2.6vw, 44px);
   padding: 96px 4vw 48px;
 
   ${bp.mobile} {
     flex-direction: column;
-    gap: 22px;
+    gap: 28px;
+    padding: 88px 5vw 32px;
   }
 `;
 
 const Word = styled.p`
   font-family: ${fonts.serif};
-  font-size: clamp(2rem, 3.9vw, 4.6rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 3.7vw, 4.4rem);
+  line-height: 1.1;
   color: ${colors.inkLight};
   white-space: nowrap;
+
+  ${bp.mobile} {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+  }
 `;
 
 const Card = styled.div`
-  --item: clamp(3.4rem, 6vw, 5.4rem);
+  --item: clamp(3.4rem, 5.6vw, 5.4rem);
   position: relative;
   flex-shrink: 0;
-  width: clamp(240px, 28vw, 440px);
+  width: clamp(300px, 33vw, 560px);
   height: calc(var(--item) * 3);
   overflow: hidden;
   border-radius: 24px;
   isolation: isolate;
+
+  ${bp.mobile} {
+    --item: clamp(4.6rem, 19vw, 6rem);
+    width: min(90vw, 560px);
+    border-radius: 28px;
+  }
 `;
 
 const Tint = styled.span`
@@ -67,11 +78,16 @@ const Item = styled.span`
   align-items: center;
   justify-content: center;
   height: var(--item);
+  padding: 0 16px;
   font-family: ${fonts.serif};
-  font-size: clamp(1.8rem, 3.2vw, 3rem);
-  line-height: 1;
+  font-size: clamp(1.6rem, 2.7vw, 2.8rem);
+  line-height: 1.1;
   color: ${colors.onCta};
   white-space: nowrap;
+
+  ${bp.mobile} {
+    font-size: clamp(1.7rem, 8.2vw, 2.6rem);
+  }
 `;
 
 export function Act6Roulette() {

@@ -1,15 +1,15 @@
 import { useRef } from "react";
 import styled from "styled-components";
 import { Actions, Button } from "../components/Button";
-import { ForecastCard, SellerCard } from "../components/FloatCards";
+import { ForecastCard, SellerCard, SplitMiniCard } from "../components/FloatCards";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { Tilt } from "../components/Tilt";
 import { WebAppFrame } from "../components/WebAppFrame";
 import { links } from "../config/links";
-import { counter, gsap, pinned, words } from "../lib/gsap";
+import { counter, depth, gsap, pinned, words } from "../lib/gsap";
 import { useScene, type Scene } from "../hooks/useScene";
-import { bp, colors } from "../styles/tokens";
+import { bp, colors, fonts } from "../styles/tokens";
 import { Chapter, Chapters, Copy, Heading, Lead, Pinned, Split, Stage } from "./shared";
 
 const Layer = styled.div<{ $bg: string; $z: number }>`
@@ -38,39 +38,150 @@ const BackPhone = styled(DesktopOnly)`
   --phone-w: min(220px, 22svh);
 `;
 
-const WebFront = styled(Slot)`
-  position: relative;
-  display: grid;
-  width: 92%;
-
-  > * {
-    grid-area: 1 / 1;
-  }
+const Editorial = styled.div`
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 104px 6vw 0;
+  text-align: center;
 
   ${bp.mobile} {
+    gap: 14px;
+    padding: 84px 20px 0;
+  }
+`;
+
+const Intro = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 920px;
+
+  ${bp.phone} {
+    gap: 10px;
+  }
+`;
+
+const Kicker = styled.span`
+  font-family: ${fonts.sans};
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: ${colors.cta};
+
+  ${bp.phone} {
+    display: none;
+  }
+`;
+
+const CenterChapter = styled(Chapter)`
+  align-items: center;
+`;
+
+const CenterHeading = styled(Heading)`
+  font-size: clamp(2.4rem, 3.9vw, 3.9rem);
+  text-align: center;
+
+  ${bp.mobile} {
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+  }
+`;
+
+const CenterLead = styled(Lead)`
+  max-width: 52ch;
+  text-align: center;
+
+  ${bp.mobile} {
+    max-width: 34ch;
+  }
+`;
+
+const CenterActions = styled(Actions)`
+  flex-wrap: nowrap;
+  justify-content: center;
+`;
+
+const Showcase = styled.div`
+  position: relative;
+  flex: 1;
+  width: min(1180px, 100%);
+  min-height: 0;
+  --phone-w: min(220px, 24svh);
+
+  ${bp.mobile} {
+    --phone-w: min(56vw, 27svh);
+  }
+`;
+
+const Place = styled.div<{ $z: number }>`
+  position: absolute;
+  z-index: ${({ $z }) => $z};
+`;
+
+const WebPlace = styled(Place)`
+  left: 0;
+  top: 14%;
+  width: min(700px, 58%);
+
+  ${bp.mobile} {
+    top: 9%;
     width: 100%;
   }
 `;
 
-const PhoneSlot = styled(Slot)`
-  margin-right: 10%;
+const PhonePlace = styled(Place)`
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+`;
+
+const ForecastPlace = styled(Place)`
+  top: 10%;
+  right: 2%;
 
   ${bp.mobile} {
-    margin-right: 4%;
+    top: 44%;
+    right: auto;
+    left: 0;
   }
 `;
 
-const swapChapters = (tl: gsap.core.Timeline, scope: string, s: Scene, at: number) => {
+const SplitPlace = styled(Place)`
+  top: 50%;
+  right: 9%;
+
+  ${bp.mobile} {
+    display: none;
+  }
+`;
+
+const prepare = (s: Scene, scope: string) => {
   const pick = (key: string) => words(s.one(`${scope}-${key}`));
-  const aTitle = pick("a-title");
-  const aText = pick("a-text");
-  const bTitle = pick("b-title");
-  const bText = pick("b-text");
-  tl.to(aTitle, { yPercent: -105, duration: 0.7, stagger: 0.04 }, at - 0.4)
-    .to(aText, { yPercent: -105, duration: 0.6, stagger: 0.008 }, at - 0.35)
-    .fromTo(bTitle, { yPercent: 105, rotateZ: 2 * s.m }, { yPercent: 0, rotateZ: 0, duration: 0.7, stagger: 0.04, ease: "editorial" }, at + 0.1)
-    .fromTo(bText, { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.008, ease: "editorial" }, at + 0.2);
+  const chapter = {
+    a: s.one(`${scope}-a`),
+    b: s.one(`${scope}-b`),
+    aTitle: pick("a-title"),
+    aText: pick("a-text"),
+    bTitle: pick("b-title"),
+    bText: pick("b-text"),
+  };
+  gsap.set(chapter.b, { autoAlpha: 0 });
+  gsap.set([...chapter.bTitle, ...chapter.bText], { yPercent: 115, autoAlpha: 0 });
+  return chapter;
 };
+
+const swapChapters = (tl: gsap.core.Timeline, c: ReturnType<typeof prepare>, m: number, at: number) =>
+  tl
+    .to(c.aTitle, { yPercent: -115, autoAlpha: 0, duration: 0.5, stagger: 0.03, ease: "power2.in" }, at - 0.75)
+    .to(c.aText, { yPercent: -115, autoAlpha: 0, duration: 0.45, stagger: 0.006, ease: "power2.in" }, at - 0.7)
+    .set(c.a, { autoAlpha: 0 }, at)
+    .set(c.b, { autoAlpha: 1 }, at + 0.05)
+    .fromTo(c.bTitle, { yPercent: 115, autoAlpha: 0, rotateZ: 2 * m }, { yPercent: 0, autoAlpha: 1, rotateZ: 0, duration: 0.7, stagger: 0.04, ease: "editorial" }, at + 0.1)
+    .fromTo(c.bText, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, stagger: 0.008, ease: "editorial" }, at + 0.2);
 
 const push = (tl: gsap.core.Timeline, from: HTMLElement[], to: HTMLElement[], at: number) =>
   tl
@@ -81,27 +192,32 @@ export function ActProduct() {
   const ref = useRef<HTMLElement>(null);
 
   useScene(ref, (s) => {
-    const { root, q, one, m, isDesktop } = s;
+    const { root, q, one, m, isDesktop, isPhone } = s;
     const darkPhone = one("dark-phone");
     const lightPhone = one("light-phone");
-    const depth = () => window.innerHeight * (isDesktop ? 0.18 : 0.1);
+    const lift = () => window.innerHeight * (isDesktop ? 0.18 : 0.1);
+    const dark = prepare(s, "dark");
+    const light = prepare(s, "light");
+    const lightIntro = [one("light-kicker"), ...light.aTitle, ...light.aText];
 
-    gsap.set([darkPhone, lightPhone], { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    depth([darkPhone, lightPhone], !isPhone);
+    gsap.set(lightIntro, { yPercent: 115, autoAlpha: 0 });
+    gsap.set([one("light-actions"), ...q("light-piece")], { autoAlpha: 0, y: 40 });
 
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "300%") });
 
     tl.fromTo(darkPhone, { y: 50, rotateY: -10 * m }, { y: 0, rotateY: -3 * m, duration: 3, ease: "editorial" }, 0)
-      .fromTo(one("dark-back"), { y: () => depth() * 1.4, rotateZ: -6 * m }, { y: () => -depth() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
-      .fromTo(one("forecast-dark"), { y: () => depth() * 0.9 }, { y: () => -depth() * 0.9, duration: 6.2 }, 0)
+      .fromTo(one("dark-back"), { y: () => lift() * 1.4, rotateZ: -6 * m }, { y: () => -lift() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
+      .fromTo(one("forecast-dark"), { y: () => lift() * 0.9 }, { y: () => -lift() * 0.9, duration: 6.2 }, 0)
       .fromTo(q("forecast-dark-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.8, stagger: 0.2, ease: "editorial" }, 0.4);
 
-    swapChapters(tl, "dark", s, 3);
+    swapChapters(tl, dark, m, 3);
     push(tl, q("screen-home"), q("screen-shopping"), 3);
     tl.to(darkPhone, { rotateY: 4 * m, duration: 3.2, ease: "editorial" }, 3)
       .fromTo(
         one("seller-card"),
-        { y: () => depth() * 1.2, opacity: 0, rotateZ: 3 * m },
-        { y: () => -depth() * 0.3, opacity: 1, rotateZ: 0, duration: 2.4 },
+        { y: () => lift() * 1.2, opacity: 0, rotateZ: 3 * m },
+        { y: () => -lift() * 0.3, opacity: 1, rotateZ: 0, duration: 2.4 },
         2.8,
       )
       .fromTo(one("parcel-fill"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "editorial" }, 3.6);
@@ -119,23 +235,27 @@ export function ActProduct() {
       { clipPath: "circle(155% at 50% 94%)", duration: 2, ease: "power2.inOut" },
       5.4,
     )
+      .to(one("dark-content"), { opacity: 0.2, scale: 0.95, duration: 2, ease: "power2.inOut" }, 5.4)
       .set(one("dark-layer"), { autoAlpha: 0 }, 7.4)
-      .fromTo(one("light-web"), { scale: 0.92, transformOrigin: "left center" }, { scale: 1, duration: 2.4, ease: "editorial" }, 5.4)
-      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: -20, rotateY: 3 * m, duration: 5.6 }, 5.4);
+      .to(lightIntro, { yPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.03, ease: "editorial" }, 6.3)
+      .to(one("light-actions"), { autoAlpha: 1, y: 0, duration: 0.8, ease: "editorial" }, 6.8)
+      .to(q("light-piece"), { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "editorial" }, 6.1)
+      .fromTo(one("light-web"), { scale: 0.94 }, { scale: 1, duration: 2.4, ease: "editorial" }, 6.1)
+      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: 0, rotateY: 0, duration: 4, ease: "editorial" }, 6.1)
+      .fromTo(q("split-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: 0.15, ease: "editorial" }, 7);
 
-    swapChapters(tl, "light", s, 8.6);
-    push(tl, q("screen-income"), q("screen-agenda"), 8.6);
-    tl.fromTo(one("forecast-light"), { y: 140, rotateZ: 3 * m, opacity: 0 }, { y: 0, rotateZ: 0, opacity: 1, duration: 1.4, ease: "editorial" }, 8.8)
-      .fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, 9.4);
+    swapChapters(tl, light, m, 8.9);
+    push(tl, q("screen-income"), q("screen-agenda"), 8.9);
+    tl.fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, 9.1);
   });
 
   return (
     <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
       <Layer $bg={colors.canvasDark} $z={0} data-surface="dark" data-gsap="dark-layer">
-        <Split>
+        <Split data-gsap="dark-content">
           <Copy>
             <Chapters>
-              <Chapter>
+              <Chapter data-gsap="dark-a">
                 <Heading $ink={colors.inkLight} data-gsap="dark-a-title">
                   Organize a casa sem planilhas
                 </Heading>
@@ -143,7 +263,7 @@ export function ActProduct() {
                   Salários, extras, contas compartilhadas e dívidas parceladas calculados automaticamente.
                 </Lead>
               </Chapter>
-              <Chapter aria-hidden>
+              <Chapter data-gsap="dark-b" aria-hidden>
                 <Heading $ink={colors.inkLight} data-gsap="dark-b-title">
                   Divisão justa e controle real
                 </Heading>
@@ -183,50 +303,56 @@ export function ActProduct() {
         </Split>
       </Layer>
       <Layer $bg={colors.canvas} $z={1} data-surface="light" data-gsap="light-layer" style={{ clipPath: "circle(0% at 50% 94%)" }}>
-        <Split>
-          <Copy>
+        <Editorial>
+          <Intro>
+            <Kicker data-gsap="light-kicker">NO SEU BOLSO E NA SUA MESA</Kicker>
             <Chapters>
-              <Chapter>
-                <Heading $ink={colors.ink} data-gsap="light-a-title">
+              <CenterChapter data-gsap="light-a">
+                <CenterHeading $ink={colors.ink} data-gsap="light-a-title">
                   Pensado para o celular e para a web
-                </Heading>
-                <Lead $ink={colors.inkSoft} data-gsap="light-a-text">
-                  Visual limpo no modo claro ou escuro, sincronizado entre o computador e o seu iPhone ou Android.
-                </Lead>
-              </Chapter>
-              <Chapter aria-hidden>
-                <Heading $ink={colors.ink} data-gsap="light-b-title">
+                </CenterHeading>
+                <CenterLead $ink={colors.inkSoft} data-gsap="light-a-text">
+                  Modo claro ou escuro, sincronizado entre o computador e o seu iPhone ou Android.
+                </CenterLead>
+              </CenterChapter>
+              <CenterChapter data-gsap="light-b" aria-hidden>
+                <CenterHeading $ink={colors.ink} data-gsap="light-b-title">
                   Previsões claras, mês após mês
-                </Heading>
-                <Lead $ink={colors.inkSoft} data-gsap="light-b-text">
-                  Veja hoje quanto vai sobrar nos próximos meses, acompanhe a Fita da Conta e decida sem sustos.
-                </Lead>
-              </Chapter>
+                </CenterHeading>
+                <CenterLead $ink={colors.inkSoft} data-gsap="light-b-text">
+                  Veja hoje quanto vai sobrar nos próximos meses e decida sem sustos.
+                </CenterLead>
+              </CenterChapter>
             </Chapters>
-            <Actions>
+            <CenterActions data-gsap="light-actions">
               <Button href={links.register}>Começar agora →</Button>
               <Button href={links.login} $variant="dark">
                 Fazer login
               </Button>
-            </Actions>
-          </Copy>
-          <Stage>
-            <WebFront $x="start" $y="center" $z={1} data-gsap="light-web">
-              <WebAppFrame screen="web-home-light" />
-            </WebFront>
-            <PhoneSlot $x="end" $y="end" $z={2} data-gsap="light-phone">
-              <Tilt>
-                <IPhone16Mockup theme="light" width="var(--phone-w)">
-                  <PhoneShot screen="mobile-entradas-light" gsap="screen-income" />
-                  <PhoneShot screen="mobile-agenda-light" gsap="screen-agenda" />
-                </IPhone16Mockup>
-              </Tilt>
-            </PhoneSlot>
-            <Slot $x="end" $y="end" $z={3}>
-              <ForecastCard theme="light" gsap="forecast-light" width="clamp(150px, 16vw, 240px)" />
-            </Slot>
-          </Stage>
-        </Split>
+            </CenterActions>
+          </Intro>
+          <Showcase>
+            <WebPlace $z={1} data-gsap="light-piece">
+              <WebAppFrame screen="web-home-light" data-gsap="light-web" />
+            </WebPlace>
+            <PhonePlace $z={3}>
+              <div data-gsap="light-phone">
+                <Tilt>
+                  <IPhone16Mockup theme="light" width="var(--phone-w)">
+                    <PhoneShot screen="mobile-entradas-light" gsap="screen-income" />
+                    <PhoneShot screen="mobile-agenda-light" gsap="screen-agenda" />
+                  </IPhone16Mockup>
+                </Tilt>
+              </div>
+            </PhonePlace>
+            <ForecastPlace $z={4} data-gsap="light-piece">
+              <ForecastCard theme="light" gsap="forecast-light" width="clamp(150px, 17vw, 250px)" />
+            </ForecastPlace>
+            <SplitPlace $z={2} data-gsap="light-piece">
+              <SplitMiniCard gsap="split-light" width="clamp(170px, 16vw, 240px)" />
+            </SplitPlace>
+          </Showcase>
+        </Editorial>
       </Layer>
     </Pinned>
   );

@@ -1,9 +1,7 @@
 import { useRef } from "react";
 import styled from "styled-components";
 import { InstallmentsCard, ReceivableCard, SplitCard, SummaryCard, VoucherCard } from "../components/GridCards";
-import { IPhone16Mockup } from "../components/IPhone16Mockup";
-import { PhoneShot } from "../components/PhoneScreen";
-import { counter, gsap, money, pinned, words } from "../lib/gsap";
+import { counter, depth, gsap, money, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
 import { Dot, Pinned } from "./shared";
@@ -18,14 +16,22 @@ const Plane = styled.div`
   grid-template-rows: repeat(2, 100svh);
   gap: var(--gap);
   transform-origin: calc(150vw + var(--gap)) 50svh;
-  transform-style: preserve-3d;
   will-change: transform;
+
+  ${bp.desktop} {
+    transform-style: preserve-3d;
+  }
+
+  ${bp.mobile} {
+    --gap: 14vw;
+  }
 `;
 
 const Hero = styled.div`
   grid-area: 1 / 2;
   position: relative;
   container-type: size;
+  overflow: hidden;
   background: ${colors.canvas};
   color: ${colors.ink};
 `;
@@ -40,17 +46,22 @@ const HeroCopy = styled.div`
   gap: 28px;
   padding: 0 8vw;
   text-align: center;
+
+  ${bp.phone} {
+    gap: 20px;
+    padding: 0 24px;
+  }
 `;
 
 const Title = styled.h1`
   max-width: 13ch;
   font-family: ${fonts.serif};
   font-size: clamp(3.1rem, 8.4vw, 8.6rem);
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.02em;
 
   ${bp.mobile} {
-    font-size: clamp(2.7rem, 13vw, 4rem);
+    font-size: clamp(3rem, 14vw, 4.4rem);
   }
 `;
 
@@ -59,49 +70,101 @@ const Sub = styled.p`
   font-size: clamp(1.02rem, 1.4vw, 1.28rem);
   line-height: 1.55;
   color: ${colors.inkSoft};
+
+  ${bp.phone} {
+    font-size: 1.06rem;
+  }
 `;
 
-const Shot = styled.div`
+const Pain = styled.div`
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4cqh;
+  padding: 7cqh 9cqw;
+  font-family: ${fonts.sans};
+
+  ${bp.mobile} {
+    gap: 3cqh;
+    padding: 9cqh 8cqw;
+  }
+`;
+
+const PainLabel = styled.span`
+  font-size: 2.6cqw;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: ${colors.cta};
+
+  ${bp.mobile} {
+    font-size: 3.8cqw;
+  }
+`;
+
+const PainTitle = styled.p`
+  max-width: 18ch;
+  font-family: ${fonts.serif};
+  font-size: 7cqw;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: ${colors.ink};
+
+  ${bp.mobile} {
+    font-size: 10.5cqw;
+  }
+`;
+
+const PainLead = styled.p`
+  max-width: 40ch;
+  font-size: 2.9cqw;
+  line-height: 1.45;
+  color: ${colors.inkSoft};
+
+  ${bp.mobile} {
+    font-size: 4.6cqw;
+  }
 `;
 
 export function Act1Hero() {
   const ref = useRef<HTMLElement>(null);
 
   useScene(ref, ({ root, q, one, isDesktop, m }) => {
+    const compact = !isDesktop;
     const plane = one("plane");
     const hero = one("hero");
     const cards = q("grid-card");
-    const scale = isDesktop ? 0.44 : 0.72;
+    const scale = isDesktop ? 0.4 : 0.8;
     const titleWords = words(one("hero-title"));
     const subWords = words(one("hero-sub"));
+    const pain = q("hero-pain");
 
     gsap
       .timeline({ delay: 0.15 })
-      .from(titleWords, { yPercent: 115, rotateZ: 2 * m, opacity: 0, duration: 1.15, stagger: 0.07, ease: "editorial" })
-      .from(subWords, { yPercent: 115, opacity: 0, duration: 0.9, stagger: 0.012, ease: "editorial" }, "-=0.8");
+      .from(titleWords, { yPercent: 115, rotateZ: 2 * m, autoAlpha: 0, duration: 1.15, stagger: 0.07, ease: "editorial" })
+      .from(subWords, { yPercent: 115, autoAlpha: 0, duration: 0.9, stagger: 0.012, ease: "editorial" }, "-=0.8");
 
-    gsap.set(plane, { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    depth(plane, isDesktop);
     gsap.set(hero, { clipPath: "inset(0% round 0px)" });
-    gsap.set(cards, { opacity: 0, z: -180, scale: 0.85 });
-    gsap.set(one("hero-summary"), { opacity: 0 });
-    gsap.set(one("hero-copy"), { clipPath: "inset(-20% -5% -20% -5%)" });
+    gsap.set(cards, compact ? { autoAlpha: 0, y: 40 } : { autoAlpha: 0, z: -180, scale: 0.85 });
+    gsap.set(pain, { autoAlpha: 0, y: 30 });
 
-    const lift = () => -(window.innerHeight * 0.5 + window.innerWidth * 0.03) * scale;
+    const lift = () =>
+      compact ? 0 : -(window.innerHeight * 0.5 + window.innerWidth * 0.03) * scale + 28;
 
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "100%") });
 
     tl.addLabel("shrink", 0)
       .to(plane, { scale, rotateZ: -6 * m, rotateX: 8 * m, y: lift, duration: 4, ease: "glide" }, "shrink")
       .to(hero, { clipPath: `inset(0% round ${Math.round(28 / scale)}px)`, duration: 3, ease: "glide" }, "shrink")
-      .to(one("hero-copy"), { yPercent: -18, rotateZ: -1 * m, clipPath: "inset(-20% -5% 120% -5%)", duration: 1.4 }, "shrink+=0.1")
-      .to(one("hero-summary"), { opacity: 1, duration: 1.2 }, "shrink+=1.3");
+      .to(one("hero-copy"), { yPercent: -12, autoAlpha: 0, duration: 1.2 }, "shrink+=0.1")
+      .set(hero, { attr: { "data-surface": "dark" } }, "shrink+=0.6")
+      .to(pain, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "editorial" }, "shrink+=1.4");
 
     tl.addLabel("gridReveal", 3.4)
-      .to(cards, { opacity: 1, z: 0, scale: 1, duration: 1.8, ease: "editorial", stagger: { from: "center", amount: 0.25 } }, "gridReveal")
+      .to(cards, compact ? { autoAlpha: 1, y: 0, duration: 1.4, ease: "editorial" } : { autoAlpha: 1, z: 0, scale: 1, duration: 1.8, ease: "editorial", stagger: { from: "center", amount: 0.25 } }, "gridReveal")
       .fromTo(q("split-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.15, ease: "editorial" }, "gridReveal+=0.5")
       .fromTo(q("voucher-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, "gridReveal+=0.6")
       .fromTo(q("grid-parcel"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "editorial" }, "gridReveal+=0.6");
@@ -111,13 +174,15 @@ export function Act1Hero() {
 
     tl.addLabel("exit", 5.4).to(
       plane,
-      {
-        y: () => lift() - window.innerHeight * 0.3,
-        x: () => -window.innerWidth * 0.05,
-        rotateZ: -8 * m,
-        duration: 1.6,
-        ease: "power1.in",
-      },
+      compact
+        ? { y: () => -(window.innerHeight + window.innerWidth * 0.14) * scale, duration: 1.6, ease: "power1.inOut" }
+        : {
+            y: () => lift() - window.innerHeight * 0.3,
+            x: () => -window.innerWidth * 0.05,
+            rotateZ: -8 * m,
+            duration: 1.6,
+            ease: "power1.in",
+          },
       "exit",
     );
   });
@@ -135,11 +200,11 @@ export function Act1Hero() {
               Entradas, contas, parcelas e o que cada morador paga — organizados mês a mês, sem planilhas quebradas.
             </Sub>
           </HeroCopy>
-          <Shot data-gsap="hero-summary">
-            <IPhone16Mockup theme="light" width="38cqh">
-              <PhoneShot screen="mobile-home-light" />
-            </IPhone16Mockup>
-          </Shot>
+          <Pain aria-hidden>
+            <PainLabel data-gsap="hero-pain">O PROBLEMA DE TODO MÊS</PainLabel>
+            <PainTitle data-gsap="hero-pain">Chega de chegar no dia 20 sem saber quanto ainda pode gastar.</PainTitle>
+            <PainLead data-gsap="hero-pain">Contas da casa, parcelas e o que cada um paga — claros em um olhar.</PainLead>
+          </Pain>
         </Hero>
         <InstallmentsCard area="1 / 3" />
         <SummaryCard area="2 / 1" />

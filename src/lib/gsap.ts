@@ -3,6 +3,7 @@ import { CustomEase } from "gsap/CustomEase";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { media } from "../styles/tokens";
 
 gsap.registerPlugin(ScrollTrigger, Flip, CustomEase, SplitText);
 
@@ -16,6 +17,13 @@ const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" 
 
 export const money = (value: number) => brl.format(value);
 
+const isPhone = () => window.matchMedia(media.phone).matches;
+
+const shorten = (distance: string) => {
+  const value = parseFloat(distance);
+  return distance.endsWith("%") && value >= 200 ? `${Math.round(value * 0.6)}%` : distance;
+};
+
 export const pinned = (
   trigger: Element,
   distance: string,
@@ -23,14 +31,18 @@ export const pinned = (
 ): ScrollTrigger.Vars => ({
   trigger,
   start: "top top",
-  end: `+=${distance}`,
+  end: `+=${isPhone() ? shorten(distance) : distance}`,
   pin: true,
-  scrub: 0.7,
+  scrub: isPhone() ? 0.35 : 0.7,
   anticipatePin: 1,
   invalidateOnRefresh: true,
   fastScrollEnd: true,
   ...vars,
 });
+
+export const depth = (targets: gsap.TweenTarget, enabled: boolean) => {
+  if (enabled) gsap.set(targets, { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+};
 
 export const words = (el: Element) => SplitText.create(el, { type: "words", mask: "words", wordsClass: "kw" }).words;
 

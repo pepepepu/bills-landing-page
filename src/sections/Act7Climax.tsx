@@ -5,10 +5,19 @@ import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { WebAppFrame } from "../components/WebAppFrame";
 import { links } from "../config/links";
-import { gsap, pinned, words } from "../lib/gsap";
+import { depth, gsap, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors } from "../styles/tokens";
 import { Display, Pinned } from "./shared";
+
+const Title = styled(Display)`
+  font-size: clamp(3rem, 8vw, 8rem);
+  line-height: 1.08;
+
+  ${bp.phone} {
+    font-size: clamp(2.8rem, 14vw, 4rem);
+  }
+`;
 
 const Column = styled.div`
   position: absolute;
@@ -17,11 +26,11 @@ const Column = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 22px;
-  padding: 112px 24px 0;
+  padding: clamp(136px, 18svh, 200px) 24px 0;
   text-align: center;
 
   ${bp.mobile} {
-    padding-top: 96px;
+    padding-top: clamp(120px, 17svh, 160px);
     gap: 16px;
   }
 `;
@@ -60,16 +69,16 @@ const Phone = styled.div`
 export function Act7Climax() {
   const ref = useRef<HTMLElement>(null);
 
-  useScene(ref, ({ root, one, m }) => {
+  useScene(ref, ({ root, one, m, isPhone }) => {
     const title = words(one("final-title"));
     const web = one("final-web");
     const phone = one("final-phone");
 
-    gsap.set([web, phone], { transformPerspective: 1400, transformStyle: "preserve-3d", force3D: true });
+    depth([web, phone], !isPhone);
 
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "90%") });
 
-    tl.from(title, { yPercent: 115, rotateZ: 2 * m, opacity: 0, duration: 1, stagger: 0.1, ease: "editorial" }, 0)
+    tl.from(title, { yPercent: 115, rotateZ: 2 * m, autoAlpha: 0, duration: 1, stagger: 0.1, ease: "editorial" }, 0)
       .from(one("final-sub"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.4)
       .from(one("final-actions"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.6)
       .fromTo(web, { y: () => window.innerHeight * 0.3, rotateX: 30 * m, rotateZ: -4 * m }, { y: 0, rotateX: 14 * m, rotateZ: -2 * m, duration: 2.4, ease: "editorial" }, 0)
@@ -79,9 +88,9 @@ export function Act7Climax() {
   return (
     <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
       <Column>
-        <Display data-gsap="final-title">
+        <Title data-gsap="final-title">
           sua casa em dia<span style={{ color: colors.accent }}>.</span>
-        </Display>
+        </Title>
         <Sub data-gsap="final-sub">Crie sua conta grátis e veja o mês inteiro organizado em minutos.</Sub>
         <Actions data-gsap="final-actions" style={{ justifyContent: "center" }}>
           <Button href={links.register}>Criar conta grátis →</Button>

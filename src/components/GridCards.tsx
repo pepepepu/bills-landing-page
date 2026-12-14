@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import styled from "styled-components";
-import { category, colors, fonts } from "../styles/tokens";
+import { bp, category, colors, fonts } from "../styles/tokens";
 
 const Card = styled.article<{ $bg: string; $ink: string }>`
   position: relative;
@@ -19,6 +19,10 @@ const Body = styled.div`
   justify-content: space-between;
   padding: 7cqh 6cqw;
   font-family: ${fonts.sans};
+
+  ${bp.mobile} {
+    padding: 9cqh 8cqw;
+  }
 `;
 
 const Label = styled.span`
@@ -26,13 +30,21 @@ const Label = styled.span`
   font-weight: 600;
   letter-spacing: 0.02em;
   opacity: 0.78;
+
+  ${bp.mobile} {
+    font-size: 4cqw;
+  }
 `;
 
 const Headline = styled.h3`
   font-family: ${fonts.serif};
   font-size: 9cqw;
-  line-height: 1;
+  line-height: 1.04;
   letter-spacing: -0.01em;
+
+  ${bp.mobile} {
+    font-size: 11cqw;
+  }
 `;
 
 const Value = styled.span`
@@ -42,6 +54,10 @@ const Value = styled.span`
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+
+  ${bp.mobile} {
+    font-size: 17cqw;
+  }
 `;
 
 const Small = styled.span`
@@ -49,6 +65,10 @@ const Small = styled.span`
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   opacity: 0.86;
+
+  ${bp.mobile} {
+    font-size: 4.4cqw;
+  }
 `;
 
 const Bars = styled.div`
@@ -69,6 +89,11 @@ const BarRow = styled.div`
   > span:last-child {
     text-align: right;
   }
+
+  ${bp.mobile} {
+    grid-template-columns: 24cqw 1fr 18cqw;
+    font-size: 4.4cqw;
+  }
 `;
 
 const Track = styled.span`
@@ -77,6 +102,10 @@ const Track = styled.span`
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.2);
   overflow: hidden;
+
+  ${bp.mobile} {
+    height: 1.8cqh;
+  }
 `;
 
 const Fill = styled.span<{ $w: number; $c?: string }>`
@@ -103,6 +132,10 @@ const Chip = styled.span`
   color: ${category.receivable};
   font-size: 2.6cqw;
   font-weight: 600;
+
+  ${bp.mobile} {
+    font-size: 3.8cqw;
+  }
 `;
 
 type Props = { area: string };

@@ -65,11 +65,13 @@ export const fonts = {
 export const media = {
   desktop: "(min-width: 900px)",
   mobile: "(max-width: 899px)",
+  phone: "(max-width: 767px)",
   reduced: "(prefers-reduced-motion: reduce)",
-  hover: "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+  hover: "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
 } as const;
 
 export const bp = {
   desktop: `@media ${media.desktop}`,
   mobile: `@media ${media.mobile}`,
+  phone: `@media ${media.phone}`,
 } as const;
