@@ -1,12 +1,10 @@
 import { useRef } from "react";
 import styled from "styled-components";
-import { Actions, Button } from "../components/Button";
 import { ForecastCard, SellerCard, SplitMiniCard } from "../components/FloatCards";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { Tilt } from "../components/Tilt";
 import { WebAppFrame } from "../components/WebAppFrame";
-import { links } from "../config/links";
 import { counter, depth, gsap, pinned, words } from "../lib/gsap";
 import { useScene, type Scene } from "../hooks/useScene";
 import { bp, colors, fonts } from "../styles/tokens";
@@ -45,12 +43,12 @@ const Editorial = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 28px;
-  padding: 104px 6vw 0;
+  padding: 104px 6vw 28px;
   text-align: center;
 
   ${bp.mobile} {
-    gap: 14px;
-    padding: 84px 20px 0;
+    gap: 18px;
+    padding: 88px 20px 20px;
   }
 `;
 
@@ -100,20 +98,18 @@ const CenterLead = styled(Lead)`
   }
 `;
 
-const CenterActions = styled(Actions)`
-  flex-wrap: nowrap;
-  justify-content: center;
-`;
-
 const Showcase = styled.div`
   position: relative;
   flex: 1;
-  width: min(1180px, 100%);
+  width: min(1120px, 100%);
   min-height: 0;
-  --phone-w: min(220px, 24svh);
+  container-type: size;
+  --phone-w: min(240px, 47cqh);
+  --card-w: min(250px, 24cqw, 44cqh);
 
   ${bp.mobile} {
-    --phone-w: min(56vw, 27svh);
+    --phone-w: min(60vw, 47cqh);
+    --card-w: min(46vw, 210px);
   }
 `;
 
@@ -123,39 +119,43 @@ const Place = styled.div<{ $z: number }>`
 `;
 
 const WebPlace = styled(Place)`
+  top: 0;
+  bottom: 0;
   left: 0;
-  top: 14%;
-  width: min(700px, 58%);
+  display: flex;
+  align-items: center;
+  width: min(620px, 50cqw, 120cqh);
 
   ${bp.mobile} {
-    top: 9%;
-    width: 100%;
+    display: none;
   }
 `;
 
 const PhonePlace = styled(Place)`
-  top: 0;
+  top: 1cqh;
   left: 50%;
   transform: translateX(-50%);
 `;
 
 const ForecastPlace = styled(Place)`
-  top: 10%;
-  right: 2%;
+  top: 4cqh;
+  right: 0;
 
   ${bp.mobile} {
-    top: 44%;
+    top: auto;
+    bottom: 22cqh;
     right: auto;
     left: 0;
   }
 `;
 
 const SplitPlace = styled(Place)`
-  top: 50%;
-  right: 9%;
+  bottom: 4cqh;
+  right: 6cqw;
 
   ${bp.mobile} {
-    display: none;
+    bottom: 4cqh;
+    right: 0;
   }
 `;
 
@@ -199,12 +199,14 @@ export function ActProduct() {
     const dark = prepare(s, "dark");
     const light = prepare(s, "light");
     const lightIntro = [one("light-kicker"), ...light.aTitle, ...light.aText];
+    const forecastPlace = one("forecast-place");
+    const splitPlace = one("split-place");
 
     depth([darkPhone, lightPhone], !isPhone);
     gsap.set(lightIntro, { yPercent: 115, autoAlpha: 0 });
-    gsap.set([one("light-actions"), ...q("light-piece")], { autoAlpha: 0, y: 40 });
+    gsap.set(q("light-piece"), { autoAlpha: 0, y: 40 });
 
-    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "300%") });
+    const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "260%") });
 
     tl.fromTo(darkPhone, { y: 50, rotateY: -10 * m }, { y: 0, rotateY: -3 * m, duration: 3, ease: "editorial" }, 0)
       .fromTo(one("dark-back"), { y: () => lift() * 1.4, rotateZ: -6 * m }, { y: () => -lift() * 1.2, rotateZ: -2 * m, duration: 6.2 }, 0)
@@ -238,15 +240,18 @@ export function ActProduct() {
       .to(one("dark-content"), { opacity: 0.2, scale: 0.95, duration: 2, ease: "power2.inOut" }, 5.4)
       .set(one("dark-layer"), { autoAlpha: 0 }, 7.4)
       .to(lightIntro, { yPercent: 0, autoAlpha: 1, duration: 0.8, stagger: 0.03, ease: "editorial" }, 6.3)
-      .to(one("light-actions"), { autoAlpha: 1, y: 0, duration: 0.8, ease: "editorial" }, 6.8)
       .to(q("light-piece"), { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "editorial" }, 6.1)
       .fromTo(one("light-web"), { scale: 0.94 }, { scale: 1, duration: 2.4, ease: "editorial" }, 6.1)
-      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: 0, rotateY: 0, duration: 4, ease: "editorial" }, 6.1)
-      .fromTo(q("split-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: 0.15, ease: "editorial" }, 7);
+      .fromTo(lightPhone, { y: 90, rotateY: -8 * m }, { y: 0, rotateY: 0, duration: 2.4, ease: "editorial" }, 6.1);
 
-    swapChapters(tl, light, m, 8.9);
-    push(tl, q("screen-income"), q("screen-agenda"), 8.9);
-    tl.fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, stagger: 0.2, ease: "editorial" }, 9.1);
+    tl.fromTo(q("forecast-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1.2, stagger: 0.15, ease: "editorial" }, 6.6)
+      .fromTo(splitPlace, { opacity: 1 }, { opacity: 0.45, duration: 0.6 }, 6.6);
+
+    swapChapters(tl, light, m, 8.1);
+    push(tl, q("screen-income"), q("screen-agenda"), 8.1);
+    tl.to(forecastPlace, { opacity: 0.45, duration: 0.6 }, 7.8)
+      .to(splitPlace, { opacity: 1, scale: 1.04, duration: 0.6, ease: "editorial" }, 7.9)
+      .fromTo(q("split-light-bar"), { scaleX: 0 }, { scaleX: 1, duration: 1, stagger: 0.12, ease: "editorial" }, 8.2);
   });
 
   return (
@@ -272,12 +277,6 @@ export function ActProduct() {
                 </Lead>
               </Chapter>
             </Chapters>
-            <Actions>
-              <Button href={links.register}>Criar conta grátis →</Button>
-              <Button href={links.login} $variant="light">
-                Entrar
-              </Button>
-            </Actions>
           </Copy>
           <Stage>
             <BackPhone $x="start" $y="start" $z={1} data-gsap="dark-back">
@@ -305,31 +304,25 @@ export function ActProduct() {
       <Layer $bg={colors.canvas} $z={1} data-surface="light" data-gsap="light-layer" style={{ clipPath: "circle(0% at 50% 94%)" }}>
         <Editorial>
           <Intro>
-            <Kicker data-gsap="light-kicker">NO SEU BOLSO E NA SUA MESA</Kicker>
+            <Kicker data-gsap="light-kicker">O QUE O BILLS FAZ POR VOCÊ</Kicker>
             <Chapters>
               <CenterChapter data-gsap="light-a">
                 <CenterHeading $ink={colors.ink} data-gsap="light-a-title">
-                  Pensado para o celular e para a web
+                  Previsões reais, mês após mês
                 </CenterHeading>
                 <CenterLead $ink={colors.inkSoft} data-gsap="light-a-text">
-                  Modo claro ou escuro, sincronizado entre o computador e o seu iPhone ou Android.
+                  Veja hoje quanto vai sobrar nos próximos meses com base nas suas entradas, parcelas e contas fixas.
                 </CenterLead>
               </CenterChapter>
               <CenterChapter data-gsap="light-b" aria-hidden>
                 <CenterHeading $ink={colors.ink} data-gsap="light-b-title">
-                  Previsões claras, mês após mês
+                  Rateio justo entre moradores
                 </CenterHeading>
                 <CenterLead $ink={colors.inkSoft} data-gsap="light-b-text">
-                  Veja hoje quanto vai sobrar nos próximos meses e decida sem sustos.
+                  Cada pessoa contribui na proporção da própria renda — com entradas pessoais e da casa separadas com clareza.
                 </CenterLead>
               </CenterChapter>
             </Chapters>
-            <CenterActions data-gsap="light-actions">
-              <Button href={links.register}>Começar agora →</Button>
-              <Button href={links.login} $variant="dark">
-                Fazer login
-              </Button>
-            </CenterActions>
           </Intro>
           <Showcase>
             <WebPlace $z={1} data-gsap="light-piece">
@@ -346,10 +339,14 @@ export function ActProduct() {
               </div>
             </PhonePlace>
             <ForecastPlace $z={4} data-gsap="light-piece">
-              <ForecastCard theme="light" gsap="forecast-light" width="clamp(150px, 17vw, 250px)" />
+              <div data-gsap="forecast-place">
+                <ForecastCard theme="light" gsap="forecast-light" width="var(--card-w)" />
+              </div>
             </ForecastPlace>
-            <SplitPlace $z={2} data-gsap="light-piece">
-              <SplitMiniCard gsap="split-light" width="clamp(170px, 16vw, 240px)" />
+            <SplitPlace $z={4} data-gsap="light-piece">
+              <div data-gsap="split-place">
+                <SplitMiniCard gsap="split-light" width="var(--card-w)" />
+              </div>
             </SplitPlace>
           </Showcase>
         </Editorial>

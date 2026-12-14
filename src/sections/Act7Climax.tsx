@@ -1,10 +1,8 @@
 import { useRef } from "react";
 import styled from "styled-components";
-import { Actions, Button } from "../components/Button";
 import { IPhone16Mockup } from "../components/IPhone16Mockup";
 import { PhoneShot } from "../components/PhoneScreen";
 import { WebAppFrame } from "../components/WebAppFrame";
-import { links } from "../config/links";
 import { depth, gsap, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
 import { bp, colors } from "../styles/tokens";
@@ -78,10 +76,12 @@ export function Act7Climax() {
 
     const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: pinned(root, "90%") });
 
-    tl.from(title, { yPercent: 115, rotateZ: 2 * m, autoAlpha: 0, duration: 1, stagger: 0.1, ease: "editorial" }, 0)
-      .from(one("final-sub"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.4)
-      .from(one("final-actions"), { y: 20, opacity: 0, duration: 0.8, ease: "editorial" }, 0.6)
-      .fromTo(web, { y: () => window.innerHeight * 0.3, rotateX: 30 * m, rotateZ: -4 * m }, { y: 0, rotateX: 14 * m, rotateZ: -2 * m, duration: 2.4, ease: "editorial" }, 0)
+    gsap
+      .timeline({ scrollTrigger: { trigger: root, start: "top 65%", toggleActions: "play none none reverse" } })
+      .fromTo(title, { yPercent: 115, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 1, stagger: 0.1, ease: "editorial" })
+      .fromTo(one("final-sub"), { y: 20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.8, ease: "editorial" }, 0.35);
+
+    tl.fromTo(web, { y: () => window.innerHeight * 0.3, rotateX: 30 * m, rotateZ: -4 * m }, { y: 0, rotateX: 14 * m, rotateZ: -2 * m, duration: 2.4, ease: "editorial" }, 0)
       .fromTo(phone, { y: () => window.innerHeight * 0.45, rotateY: -16 * m, rotateZ: 4 * m }, { y: 0, rotateY: -6 * m, rotateZ: 2 * m, duration: 2.4, ease: "editorial" }, 0);
   });
 
@@ -92,12 +92,6 @@ export function Act7Climax() {
           sua casa em dia<span style={{ color: colors.accent }}>.</span>
         </Title>
         <Sub data-gsap="final-sub">Crie sua conta grátis e veja o mês inteiro organizado em minutos.</Sub>
-        <Actions data-gsap="final-actions" style={{ justifyContent: "center" }}>
-          <Button href={links.register}>Criar conta grátis →</Button>
-          <Button href={links.login} $variant="light">
-            Entrar
-          </Button>
-        </Actions>
         <Scene3D>
           <Web data-gsap="final-web">
             <WebAppFrame screen="web-home-dark" theme="dark" />

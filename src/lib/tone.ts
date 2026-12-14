@@ -6,10 +6,13 @@ export function watchSurface(header: HTMLElement) {
     const hit = document
       .elementsFromPoint(window.innerWidth / 2, header.offsetHeight / 2)
       .find((el) => !header.contains(el));
-    const tone = hit?.closest<HTMLElement>("[data-surface]")?.dataset.surface ?? "light";
-    if (tone === current) return;
-    current = tone;
+    const solid = Boolean(hit?.closest("[data-solid-header]"));
+    const tone = solid ? "light" : (hit?.closest<HTMLElement>("[data-surface]")?.dataset.surface ?? "light");
+    const next = `${tone}:${solid}`;
+    if (next === current) return;
+    current = next;
     header.dataset.tone = tone;
+    header.dataset.solid = String(solid);
   };
   gsap.ticker.add(probe);
   probe();

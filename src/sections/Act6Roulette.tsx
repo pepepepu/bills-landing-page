@@ -21,43 +21,35 @@ const Row = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(20px, 2.6vw, 44px);
-  padding: 96px 4vw 48px;
+  gap: 0.42em;
+  padding: 96px 4vw 64px;
+  font-family: ${fonts.serif};
+  font-size: clamp(2rem, 3.4vw, 4.2rem);
 
   ${bp.mobile} {
     flex-direction: column;
-    gap: 28px;
-    padding: 88px 5vw 32px;
+    gap: 0.36em;
+    padding: 88px 5vw 48px;
+    font-size: clamp(2.3rem, 10vw, 3.2rem);
   }
 `;
 
 const Word = styled.p`
-  font-family: ${fonts.serif};
-  font-size: clamp(2rem, 3.7vw, 4.4rem);
+  font-size: 1em;
   line-height: 1.1;
   color: ${colors.inkLight};
   white-space: nowrap;
-
-  ${bp.mobile} {
-    font-size: clamp(2.4rem, 11vw, 3.4rem);
-  }
 `;
 
 const Card = styled.div`
-  --item: clamp(3.4rem, 5.6vw, 5.4rem);
   position: relative;
   flex-shrink: 0;
-  width: clamp(300px, 33vw, 560px);
-  height: calc(var(--item) * 3);
+  width: min(90vw, 10.4em);
+  height: 1.7em;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 16px;
   isolation: isolate;
-
-  ${bp.mobile} {
-    --item: clamp(4.6rem, 19vw, 6rem);
-    width: min(90vw, 560px);
-    border-radius: 28px;
-  }
+  font-size: 0.88em;
 `;
 
 const Tint = styled.span`
@@ -68,26 +60,19 @@ const Tint = styled.span`
 const Track = styled.div`
   position: absolute;
   z-index: 1;
-  top: var(--item);
-  left: 0;
-  right: 0;
+  inset: 0;
 `;
 
 const Item = styled.span`
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: var(--item);
-  padding: 0 16px;
-  font-family: ${fonts.serif};
-  font-size: clamp(1.6rem, 2.7vw, 2.8rem);
+  padding: 0 0.5em;
   line-height: 1.1;
   color: ${colors.onCta};
   white-space: nowrap;
-
-  ${bp.mobile} {
-    font-size: clamp(1.7rem, 8.2vw, 2.6rem);
-  }
 `;
 
 export function Act6Roulette() {
@@ -96,10 +81,9 @@ export function Act6Roulette() {
   useScene(ref, ({ root, q, one, m }) => {
     const items = q("item");
     const tints = q("tint");
-    const step = () => items[0].offsetHeight;
 
-    gsap.set(items, { scale: 0.86, opacity: 0.32 });
-    gsap.set(items[0], { scale: 1, opacity: 1 });
+    gsap.set(items, { yPercent: 110, autoAlpha: 0 });
+    gsap.set(items[0], { yPercent: 0, autoAlpha: 1 });
     gsap.set(tints, { opacity: 0 });
     gsap.set(tints[0], { opacity: 1 });
 
@@ -108,22 +92,22 @@ export function Act6Roulette() {
     tl.fromTo(one("card"), { rotateX: 18 * m, scale: 0.94, transformPerspective: 1400 }, { rotateX: 0, scale: 1, duration: 0.6, ease: "editorial" }, 0);
     for (let i = 1; i < modules.length; i += 1) {
       const at = 0.3 + (i - 1);
-      tl.to(one("track"), { y: () => -step() * i, duration: 0.7, ease: "power2.inOut" }, at)
-        .to(tints[i], { opacity: 1, duration: 0.7, ease: "power2.inOut" }, at)
-        .to(items[i], { scale: 1, opacity: 1, duration: 0.7, ease: "power2.inOut" }, at)
-        .to(items[i - 1], { scale: 0.86, opacity: 0.32, duration: 0.7, ease: "power2.inOut" }, at);
+      tl.to(items[i - 1], { yPercent: -110, autoAlpha: 0, duration: 0.6, ease: "power2.inOut" }, at)
+        .fromTo(items[i], { yPercent: 110, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.6, ease: "power2.inOut" }, at + 0.08)
+        .to(tints[i], { opacity: 1, duration: 0.6, ease: "power2.inOut" }, at);
     }
+    tl.to(one("row"), { autoAlpha: 0, y: -40, duration: 0.6, ease: "power2.in" }, modules.length - 0.4);
   });
 
   return (
     <Pinned ref={ref} $bg={colors.canvasDark} data-surface="dark">
-      <Row>
+      <Row data-gsap="row">
         <Word>Organize</Word>
         <Card data-gsap="card" aria-label="Módulos do Bills">
           {modules.map((mod) => (
             <Tint key={mod.name} data-gsap="tint" style={{ background: mod.c }} />
           ))}
-          <Track data-gsap="track">
+          <Track>
             {modules.map((mod) => (
               <Item key={mod.name} data-gsap="item">
                 {mod.name}

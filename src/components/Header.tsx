@@ -19,8 +19,15 @@ const Bar = styled.header`
   backdrop-filter: none;
   color: ${colors.ink};
 
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+
   &[data-tone="dark"] {
     color: ${colors.inkLight};
+  }
+
+  &[data-solid="true"] {
+    background: ${colors.canvas};
+    box-shadow: 0 1px 0 ${colors.line};
   }
 `;
 

@@ -316,7 +316,7 @@ export function InstallSection() {
   const theme = step === 2 ? "dark" : "light";
 
   return (
-    <Section ref={ref} id="instalar" data-surface="light">
+    <Section ref={ref} id="instalar" data-surface="light" data-solid-header>
       <Intro>
         <Label data-gsap="intro">
           <Diamond /> APP NO CELULAR

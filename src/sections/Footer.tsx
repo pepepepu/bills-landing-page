@@ -103,15 +103,13 @@ export function Footer() {
   });
 
   return (
-    <Foot ref={ref} data-surface="light">
+    <Foot ref={ref} data-surface="light" data-solid-header>
       <Main>
         <Brand data-gsap="foot">
           <Wordmark />
           <p>As contas? Deixa com o Bills.</p>
         </Brand>
         <Nav data-gsap="foot" aria-label="Links rápidos">
-          <a href={links.register}>Criar conta</a>
-          <a href={links.login}>Entrar</a>
           <a href={links.install} onClick={smoothTo(links.install)}>
             Como instalar
           </a>
