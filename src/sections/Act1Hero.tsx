@@ -1,9 +1,9 @@
 import { useRef } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { InstallmentsCard, ReceivableCard, SplitCard, SummaryCard, VoucherCard } from "../components/GridCards";
 import { counter, depth, gsap, money, pinned, words } from "../lib/gsap";
 import { useScene } from "../hooks/useScene";
-import { bp, colors, fonts } from "../styles/tokens";
+import { bp, colors, fonts, media } from "../styles/tokens";
 import { Dot, Pinned } from "./shared";
 
 const Plane = styled.div`
@@ -73,6 +73,48 @@ const Sub = styled.p`
 
   ${bp.phone} {
     font-size: 1.06rem;
+  }
+`;
+
+const drop = keyframes`
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(12px); opacity: 0; }
+`;
+
+const Cue = styled.span`
+  position: absolute;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  width: 22px;
+  height: 36px;
+  margin-left: -11px;
+  border: 1.5px solid ${colors.cta};
+  border-radius: 999px;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 4px;
+    height: 7px;
+    margin-left: -2px;
+    border-radius: 999px;
+    background: ${colors.cta};
+    animation: ${drop} 1.6s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+  }
+
+  ${bp.phone} {
+    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @media ${media.reduced} {
+    &::after {
+      animation: none;
+    }
   }
 `;
 
@@ -155,6 +197,7 @@ export function Act1Hero() {
     tl.addLabel("shrink", 0)
       .to(plane, { scale, rotateZ: -6 * m, rotateX: 8 * m, y: lift, duration: 4, ease: "glide" }, "shrink")
       .to(hero, { clipPath: `inset(0% round ${Math.round(28 / scale)}px)`, duration: 3, ease: "glide" }, "shrink")
+      .to(one("hero-cue"), { autoAlpha: 0, duration: 0.3 }, "shrink")
       .to(one("hero-copy"), { yPercent: -12, autoAlpha: 0, duration: 1.2 }, "shrink+=0.1")
       .set(hero, { attr: { "data-surface": "dark" } }, "shrink+=0.6")
       .to(pain, { autoAlpha: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "editorial" }, "shrink+=1.4");
@@ -193,9 +236,10 @@ export function Act1Hero() {
               As contas? Deixa com o bills<Dot>.</Dot>
             </Title>
             <Sub data-gsap="hero-sub">
-              Entradas, contas, parcelas e o que cada morador paga — organizados mês a mês, sem planilhas quebradas.
+              Entradas, contas, parcelas e o que cada morador paga, organizados mês a mês e sem planilhas quebradas.
             </Sub>
           </HeroCopy>
+          <Cue data-gsap="hero-cue" aria-hidden />
           <Pain aria-hidden>
             <PainLabel data-gsap="hero-pain">TODO MÊS</PainLabel>
             <PainTitle data-gsap="hero-pain">Quanto ainda dá pra gastar hoje?</PainTitle>

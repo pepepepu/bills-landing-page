@@ -1,7 +1,8 @@
 import styled from "styled-components";
 import { ImageSquare } from "@phosphor-icons/react";
-import { hasScreen, screenFolder, screens, screenSrc, type ScreenKey } from "../config/screens";
-import { colors, fonts } from "../styles/tokens";
+import { screenFolder, screens, screenSrc, type ScreenKey } from "../config/screens";
+import { colors, fonts, mockPalette } from "../styles/tokens";
+import { SkeletonBlocks, useShot } from "./PhoneScreen";
 
 type Theme = "light" | "dark";
 
@@ -47,7 +48,9 @@ const Bar = styled.div<{ $theme: Theme }>`
   }
 `;
 
-const View = styled.div<{ $fill: boolean }>`
+const View = styled.div<{ $fill: boolean; $theme: Theme }>`
+  --m-bg: ${({ $theme }) => mockPalette[$theme].bg};
+  --m-fill: ${({ $theme }) => mockPalette[$theme].fill};
   position: relative;
   flex: 1;
   min-height: 0;
@@ -99,7 +102,7 @@ type Props = {
 };
 
 export function WebAppFrame({ screen, theme = "light", fill = false, eager = false, className, ...data }: Props) {
-  const ready = hasScreen(screen);
+  const shot = useShot(screen);
   return (
     <Frame $theme={theme} $fill={fill} className={className} data-surface={theme} {...data}>
       <Bar $theme={theme} aria-hidden>
@@ -108,17 +111,26 @@ export function WebAppFrame({ screen, theme = "light", fill = false, eager = fal
         <i />
         <span>bills-financas.vercel.app</span>
       </Bar>
-      <View $fill={fill}>
-        {ready ? (
-          <img src={screenSrc(screen)} alt={screens[screen].alt} loading={eager ? "eager" : "lazy"} decoding="async" />
+      <View $fill={fill} $theme={theme}>
+        {!shot.missing ? (
+          <>
+            <img
+              src={screenSrc(screen)}
+              alt={screens[screen].alt}
+              loading={eager ? "eager" : "lazy"}
+              fetchPriority={eager ? "high" : "auto"}
+              {...shot.img}
+            />
+            <SkeletonBlocks done={shot.loaded} />
+          </>
         ) : (
           <Pending $theme={theme} role="img" aria-label={screens[screen].alt}>
-              <ImageSquare />
-              <strong>Tela pendente</strong>
-              <code>
-                {screenFolder}/{screen}.png
-              </code>
-            </Pending>
+            <ImageSquare />
+            <strong>Tela pendente</strong>
+            <code>
+              {screenFolder}/{screen}.png
+            </code>
+          </Pending>
         )}
       </View>
     </Frame>

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import {
   AndroidLogo,
   AppleLogo,
@@ -104,11 +104,15 @@ const Seg = styled.div`
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  width: min(360px, 100%);
-  margin: 0 auto 56px;
+  width: min(340px, 100%);
+  margin: 0 auto 72px;
   padding: 4px;
   border-radius: 999px;
   background: rgba(41, 40, 38, 0.06);
+
+  ${bp.mobile} {
+    margin-bottom: 40px;
+  }
 `;
 
 const Thumb = styled.span`
@@ -118,8 +122,7 @@ const Thumb = styled.span`
   left: 4px;
   width: calc(50% - 4px);
   border-radius: 999px;
-  background: ${colors.surfaceAlt};
-  border: 1px solid ${colors.line};
+  background: ${colors.ink};
 
   [data-platform="android"] > & {
     left: 50%;
@@ -134,10 +137,20 @@ const SegButton = styled.button<{ $on: boolean }>`
   justify-content: center;
   gap: 8px;
   height: 44px;
+  border-radius: 999px;
   font-size: 0.95rem;
   font-weight: 600;
-  color: ${({ $on }) => ($on ? colors.ink : colors.inkSoft)};
+  color: ${({ $on }) => ($on ? colors.inkLight : colors.inkSoft)};
   transition: color 0.2s ease;
+
+  &:hover {
+    color: ${({ $on }) => ($on ? colors.inkLight : colors.ink)};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${colors.cta};
+    outline-offset: 2px;
+  }
 
   svg {
     width: 18px;
@@ -147,17 +160,23 @@ const SegButton = styled.button<{ $on: boolean }>`
 
 const Columns = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 460px) auto;
+  justify-content: center;
   align-items: center;
-  gap: 6vw;
+  gap: clamp(56px, 9vw, 140px);
   max-width: 1080px;
   margin: 0 auto;
 
   ${bp.mobile} {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 460px);
     justify-items: center;
-    gap: 48px;
+    gap: 40px;
   }
+`;
+
+const fill = keyframes`
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
 `;
 
 const Steps = styled.ol`
@@ -165,86 +184,145 @@ const Steps = styled.ol`
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
-  border-radius: 22px;
-  background: ${colors.surface};
-  border: 1px solid ${colors.line};
 `;
 
-const Step = styled.li`
-  & + & {
-    border-top: 1px solid ${colors.line};
+const Step = styled.li<{ $last: boolean }>`
+  position: relative;
+  padding-bottom: ${({ $last }) => ($last ? "0" : "12px")};
+`;
+
+const Rail = styled.span<{ $state: "done" | "active" | "next" }>`
+  position: absolute;
+  left: 27px;
+  top: 72px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: ${colors.line};
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: ${colors.cta};
+    transform-origin: top;
+    transform: scaleY(${({ $state }) => ($state === "done" ? 1 : 0)});
+    animation: ${({ $state }) => ($state === "active" ? fill : "none")} 4.2s linear forwards;
+  }
+
+  @media ${media.reduced} {
+    &::after {
+      animation: none;
+    }
+  }
+
+  ${bp.phone} {
+    left: 21px;
+    top: 60px;
   }
 `;
 
 const StepButton = styled.button<{ $on: boolean }>`
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-columns: 56px minmax(0, 1fr);
   align-items: start;
-  gap: 16px;
+  gap: 20px;
   width: 100%;
-  min-height: 112px;
-  padding: 24px;
+  padding: 6px 12px 14px 0;
+  border-radius: 18px;
   text-align: left;
-  background: ${({ $on }) => ($on ? colors.surfaceAlt : "transparent")};
-  box-shadow: ${({ $on }) => ($on ? `inset 3px 0 0 ${colors.cta}` : "none")};
-  transition: background-color 0.2s ease;
+  color: ${colors.ink};
+  opacity: ${({ $on }) => ($on ? 1 : 0.5)};
+  transition: opacity 0.25s ease;
 
   &:hover {
-    background: ${colors.surfaceAlt};
+    opacity: ${({ $on }) => ($on ? 1 : 0.8)};
   }
 
-  ${bp.mobile} {
-    gap: 12px;
-    padding: 18px;
+  &:focus-visible {
+    outline: 2px solid ${colors.cta};
+    outline-offset: 4px;
+  }
+
+  ${bp.phone} {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 14px;
   }
 `;
 
-const Index = styled.span<{ $on: boolean }>`
+const Numeral = styled.span<{ $on: boolean }>`
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
-  background: ${({ $on }) => ($on ? colors.cta : colors.ink)};
-  color: ${colors.onCta};
-  font-size: 0.85rem;
-  font-weight: 600;
+  border: 1.5px solid ${({ $on }) => ($on ? colors.cta : "rgba(41, 40, 38, 0.24)")};
+  background: ${({ $on }) => ($on ? colors.cta : "transparent")};
+  color: ${({ $on }) => ($on ? colors.onCta : colors.ink)};
+  font-family: ${fonts.serif};
+  font-size: 1.5rem;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-`;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 
-const IconBox = styled.span`
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  color: ${colors.cta};
-
-  svg {
-    width: 24px;
-    height: 24px;
+  ${bp.phone} {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
   }
 `;
 
 const StepText = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  padding-top: 6px;
 
   strong {
-    font-size: 1.05rem;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: ${fonts.serif};
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  strong svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: ${colors.cta};
   }
 
   p {
-    font-size: 0.95rem;
-    line-height: 1.5;
+    font-size: 0.98rem;
+    line-height: 1.55;
     color: ${colors.inkSoft};
+  }
+
+  ${bp.phone} {
+    padding-top: 2px;
+
+    strong {
+      font-size: 1.18rem;
+    }
+
+    p {
+      font-size: 0.94rem;
+    }
   }
 `;
 
 const Preview = styled.div`
   --phone-w: min(290px, 68vw);
+
+  ${bp.mobile} {
+    order: -1;
+    --phone-w: min(260px, 64vw);
+  }
 `;
 
 const screensFor = (platform: Platform, step: number) => {
@@ -341,16 +419,30 @@ export function InstallSection() {
         </SegButton>
       </Seg>
       <Columns>
-        <Steps ref={stepsRef}>
+        <Steps ref={stepsRef} aria-label="Passos da instalação">
           {guides[platform].map((item, i) => (
-            <Step key={i} data-gsap="install-step">
-              <StepButton type="button" $on={step === i} aria-pressed={step === i} onClick={() => setStep(i)}>
-                <Index $on={step === i}>{i + 1}</Index>
-                <IconBox>
-                  <item.icon weight="duotone" />
-                </IconBox>
+            <Step key={i} data-gsap="install-step" $last={i === guides[platform].length - 1}>
+              {i < guides[platform].length - 1 && (
+                <Rail
+                  key={`${platform}-${step}`}
+                  aria-hidden
+                  $state={i < step ? "done" : i === step ? "active" : "next"}
+                />
+              )}
+              <StepButton
+                type="button"
+                $on={step === i}
+                aria-current={step === i ? "step" : undefined}
+                onClick={() => setStep(i)}
+              >
+                <Numeral $on={step === i} aria-hidden>
+                  {i + 1}
+                </Numeral>
                 <StepText>
-                  <strong>{item.title}</strong>
+                  <strong>
+                    <item.icon weight="bold" aria-hidden />
+                    {item.title}
+                  </strong>
                   <p>{item.text}</p>
                 </StepText>
               </StepButton>

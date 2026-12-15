@@ -4,7 +4,7 @@ import { links } from "../config/links";
 import { smoothTo } from "../lib/scroll";
 import { watchSurface } from "../lib/tone";
 import { bp, colors } from "../styles/tokens";
-import { Wordmark } from "./Wordmark";
+import { BillsLogo } from "./BillsLogo";
 
 const Bar = styled.header`
   position: fixed;
@@ -47,11 +47,24 @@ const Inner = styled.div`
 `;
 
 const Home = styled.a`
+  display: inline-flex;
   flex-shrink: 0;
-  font-size: 1.55rem;
+  color: ${colors.ink};
+
+  [data-tone="dark"] & {
+    color: ${colors.inkLight};
+  }
+
+  svg {
+    display: block;
+    height: 26px;
+    width: auto;
+  }
 
   ${bp.phone} {
-    font-size: 1.35rem;
+    svg {
+      height: 22px;
+    }
   }
 `;
 
@@ -135,7 +148,7 @@ export function Header() {
     <Bar ref={ref} data-tone="light">
       <Inner>
         <Home href="#top" onClick={smoothTo("#top")} aria-label="Bills, voltar ao topo">
-          <Wordmark />
+          <BillsLogo />
         </Home>
         <Nav aria-label="Principal">
           <Install href={links.install} onClick={smoothTo(links.install)}>
