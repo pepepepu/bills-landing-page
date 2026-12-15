@@ -12,7 +12,7 @@ import { Chapter, Chapters, Copy, Heading, Lead, Pinned, Split, Stage } from "./
 const manifesto: { text: string; accent?: boolean }[] = [
   { text: "Finanças da casa não deveriam exigir planilhas, contas de cabeça nem cobranças constrangedoras. Com o" },
   { text: "bills.,", accent: true },
-  { text: "cada entrada, parcela e divisão fica" },
+  { text: "cada entrada, fatura de cartão, parcela e divisão fica" },
   { text: "clara desde o primeiro dia do mês.", accent: true },
 ];
 

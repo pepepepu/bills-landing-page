@@ -12,7 +12,7 @@ type Orbit = { screen: ScreenKey; theme: "light" | "dark"; desk: [number, number
 
 const orbit: Orbit[] = [
   { screen: "mobile-entradas-light", theme: "light", desk: [-0.4, -0.06], mob: [-0.27, -0.27], phone: [-0.2, -0.27], z: -40, rx: 6, ry: 22, rz: -6 },
-  { screen: "mobile-agenda-light", theme: "light", desk: [-0.28, 0.1], mob: [0.27, -0.27], phone: [0.2, -0.27], z: -100, rx: -6, ry: 16, rz: 4 },
+  { screen: "mobile-cartoes-light", theme: "light", desk: [-0.28, 0.1], mob: [0.27, -0.27], phone: [0.2, -0.27], z: -100, rx: -6, ry: 16, rz: 4 },
   { screen: "mobile-compras-dark", theme: "dark", desk: [0.28, -0.08], mob: [-0.27, 0.27], phone: [-0.2, 0.27], z: -100, rx: 6, ry: -16, rz: -4 },
   { screen: "mobile-receber-dark", theme: "dark", desk: [0.4, 0.08], mob: [0.27, 0.27], phone: [0.2, 0.27], z: -40, rx: -6, ry: -22, rz: 6 },
 ];

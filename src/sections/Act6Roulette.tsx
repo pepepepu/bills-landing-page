@@ -11,6 +11,7 @@ const modules = [
   { name: "suas dívidas", c: category.debts },
   { name: "suas assinaturas", c: category.subscriptions },
   { name: "suas compras", c: category.shopping },
+  { name: "seus cartões", c: category.cards },
   { name: "quem te deve", c: category.receivable },
   { name: "suas vendas", c: category.seller },
 ];

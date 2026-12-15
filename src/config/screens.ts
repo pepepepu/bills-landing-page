@@ -2,7 +2,7 @@ export const screens = {
   "mobile-home-light": { kind: "mobile", alt: "Bills no celular: Início no modo claro" },
   "mobile-home-dark": { kind: "mobile", alt: "Bills no celular: Início no modo escuro" },
   "mobile-entradas-light": { kind: "mobile", alt: "Bills no celular: Entradas no modo claro" },
-  "mobile-agenda-light": { kind: "mobile", alt: "Bills no celular: Agenda no modo claro" },
+  "mobile-cartoes-light": { kind: "mobile", alt: "Bills no celular: Cartões de crédito com limite disponível e fatura do mês no modo claro" },
   "mobile-compras-dark": { kind: "mobile", alt: "Bills no celular: Compras no modo escuro" },
   "mobile-receber-dark": { kind: "mobile", alt: "Bills no celular: Quem te deve e Modo Vendedor no modo escuro" },
   "web-home-dark": { kind: "web", alt: "Bills na web: Início no modo escuro" },

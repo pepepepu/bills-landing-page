@@ -33,6 +33,7 @@ export const category = {
   subscriptions: "#13879C",
   shopping: "#A15C00",
   receivable: "#7A4FD1",
+  cards: "#4658B8",
   seller: "#E0157F",
 } as const;
 
