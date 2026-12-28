@@ -139,6 +139,12 @@ const Primary = styled(Secondary)`
   }
 `;
 
+const Demo = styled(Secondary)`
+  ${bp.mobile} {
+    display: none;
+  }
+`;
+
 export function Header() {
   const ref = useRef<HTMLElement>(null);
 
@@ -154,6 +160,7 @@ export function Header() {
           <Install href={links.install} onClick={smoothTo(links.install)}>
             Como instalar
           </Install>
+          <Demo href={links.demo}>Ver demonstração</Demo>
           <Secondary href={links.login}>Entrar</Secondary>
           <Primary href={links.register}>Criar conta</Primary>
         </Nav>

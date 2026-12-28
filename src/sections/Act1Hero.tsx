@@ -2,6 +2,7 @@ import { useRef } from "react";
 import styled, { keyframes } from "styled-components";
 import { InstallmentsCard, ReceivableCard, SplitCard, SummaryCard, VoucherCard } from "../components/GridCards";
 import { counter, depth, gsap, money, pinned, words } from "../lib/gsap";
+import { links } from "../config/links";
 import { useScene } from "../hooks/useScene";
 import { bp, colors, fonts, media } from "../styles/tokens";
 import { Dot, Pinned } from "./shared";
@@ -118,6 +119,49 @@ const Cue = styled.span`
   }
 `;
 
+const Actions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+
+  ${bp.phone} {
+    gap: 10px;
+  }
+`;
+
+const Demo = styled.a`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgba(41, 40, 38, 0.32);
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: ${colors.ink};
+  }
+
+  ${bp.phone} {
+    height: 48px;
+    padding: 0 18px;
+  }
+`;
+
+const Register = styled(Demo)`
+  border-color: ${colors.cta};
+  background: ${colors.cta};
+  color: ${colors.onCta};
+
+  &:hover {
+    border-color: ${colors.cta};
+    background: ${colors.ctaHover};
+  }
+`;
+
 const Pain = styled.div`
   position: absolute;
   inset: 0;
@@ -182,7 +226,8 @@ export function Act1Hero() {
     gsap
       .timeline({ delay: 0.15 })
       .from(titleWords, { yPercent: 115, rotateZ: 2 * m, autoAlpha: 0, duration: 1.15, stagger: 0.07, ease: "editorial" })
-      .from(subWords, { yPercent: 115, autoAlpha: 0, duration: 0.9, stagger: 0.012, ease: "editorial" }, "-=0.8");
+      .from(subWords, { yPercent: 115, autoAlpha: 0, duration: 0.9, stagger: 0.012, ease: "editorial" }, "-=0.8")
+      .from(one("hero-actions"), { y: 20, autoAlpha: 0, duration: 0.8, ease: "editorial" }, "-=0.6");
 
     depth(plane, isDesktop);
     gsap.set(hero, { clipPath: "inset(0% round 0px)" });
@@ -238,6 +283,10 @@ export function Act1Hero() {
             <Sub data-gsap="hero-sub">
               Entradas, contas, parcelas e o que cada morador paga, organizados mês a mês e sem planilhas quebradas.
             </Sub>
+            <Actions data-gsap="hero-actions">
+              <Register href={links.register}>Criar conta</Register>
+              <Demo href={links.demo}>Ver demonstração</Demo>
+            </Actions>
           </HeroCopy>
           <Cue data-gsap="hero-cue" aria-hidden />
           <Pain aria-hidden>
